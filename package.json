@@ -1,0 +1,9 @@
+{
+  "name": "games-chest-pan",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test && node scripts/release-version.mjs --check"
+  },
+  "version": "0.9.0"
+}

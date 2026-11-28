@@ -1,0 +1,12 @@
+body { display: grid; place-items: center; min-height: 100vh; overflow: hidden; }
+main.felt {
+  inline-size: calc(100% - 44px); block-size: 400px; margin: 0; padding: 20px;
+  grid-template-rows: 1fr 1fr 1fr; gap: 16px;
+}
+.preview-opponents, .preview-hand { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.preview-opponents .seat { grid-template-rows: auto 1fr; align-items: center; max-inline-size: 135px; }
+.preview-opponents .hand-fan { --fan-width: 40px; --fan-height: 54px; }
+.preview-hand .playing-card, .pile-panel .playing-card {
+  inline-size: 52px; block-size: 71px; font-size: 20px;
+}
+.pile-panel { block-size: 100%; justify-self: center; place-items: center; }
