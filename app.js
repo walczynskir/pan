@@ -199,19 +199,6 @@ function computerBatch() {
 
 function handFan(hand, player) {
   const faceUp = player === 0;
-  if (!hand.length) {
-    const finished = document.createElement('span');
-    finished.className = 'seat-finished';
-    const place = game.winner === player ? 1 : completionOrder(game).indexOf(player) + 1;
-    const medal = ['🥇', '🥈', '🥉'][place - 1];
-    if (place) {
-      const icon = document.createElement('span');
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = medal ?? '';
-      finished.append(icon, ' ', t('Miejsce {place}').replace('{place}', place));
-    } else finished.textContent = t('Bez kart');
-    return finished;
-  }
   const fan = document.createElement('span');
   fan.className = 'hand-fan';
   fan.setAttribute('aria-hidden', 'true');
@@ -227,10 +214,22 @@ function handFan(hand, player) {
   return fan;
 }
 
-function renderCardCount(node, length) {
-  node.textContent = length;
-  node.setAttribute('role', 'img');
-  node.setAttribute('aria-label', t('Karty: {count}').replace('{count}', length));
+function renderAvatar(node, player, length) {
+  const initial = document.createElement('span');
+  initial.setAttribute('aria-hidden', 'true');
+  initial.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(prefs.language) ?? '';
+  const badge = document.createElement('span');
+  badge.className = 'card-count';
+  badge.setAttribute('role', 'img');
+  const place = game.winner === player ? 1 : completionOrder(game).indexOf(player) + 1;
+  const loser = game.loser === player;
+  const label = loser ? 'Pan' : length ? t('Karty: {count}').replace('{count}', length) :
+    place ? t('Miejsce {place}').replace('{place}', place) : t('Bez kart');
+  badge.textContent = loser ? 'Pan' : length || (['🥇', '🥈', '🥉'][place - 1] ?? '–');
+  badge.setAttribute('aria-label', label);
+  badge.title = label;
+  if (loser) badge.classList.add('pan-loser-label');
+  node.replaceChildren(initial, badge);
 }
 
 function configureNameButton(button, player) {
@@ -251,13 +250,6 @@ let editingPlayer;
 function renderLastMove(node, player) {
   const move = game.lastMoves?.[player] ?? (game.lastMove?.player === player ? game.lastMove : null);
   node.replaceChildren();
-  if (game.loser === player) {
-    const badge = document.createElement('strong');
-    badge.className = 'pan-loser-label';
-    badge.textContent = 'Pan';
-    node.append(badge);
-    return;
-  }
   if (!move || !showLastPlay(game, player)) return;
   node.title = t('Ostatni ruch');
   renderMove(node, move, player);
@@ -390,7 +382,7 @@ function render() {
   const { plays, take } = legalMoves(game);
   $('opponents').replaceChildren(...game.hands.slice(1).map((hand, offset) => {
     const seat = document.createElement('div');
-    seat.className = 'seat gc-theme-panel';
+    seat.className = 'seat';
     seat.classList.toggle('finished', !hand.length);
     seat.classList.toggle('pan-loser', game.loser === offset + 1);
     seat.classList.toggle('current', !isFinished(game) && game.turn === offset + 1);
@@ -399,9 +391,9 @@ function render() {
     const name = document.createElement('strong');
     name.dir = 'auto';
     name.textContent = playerName(offset + 1);
-    const count = document.createElement('span');
-    count.className = 'card-count';
-    renderCardCount(count, hand.length);
+    const avatar = document.createElement('div');
+    avatar.className = 'seat-avatar gc-theme-panel';
+    renderAvatar(avatar, offset + 1, hand.length);
     const move = document.createElement('div');
     move.className = 'last-move';
     renderLastMove(move, offset + 1);
@@ -413,15 +405,15 @@ function render() {
     edit.setAttribute('aria-haspopup', 'dialog');
     edit.setAttribute('aria-controls', 'name-dialog');
     configureNameButton(edit, offset + 1);
-    caption.append(name, edit, count);
-    seat.append(caption, move, handFan(hand, offset + 1));
+    caption.append(name, edit);
+    seat.append(avatar, caption, handFan(hand, offset + 1), move);
     return seat;
   }));
   renderPile(turn && take > 0);
   $('your-name').textContent = playerName(0);
   configureNameButton($('edit-name-0'), 0);
   const orderedHand = game.hands[0].slice().sort(compareRanks);
-  renderCardCount($('your-count'), orderedHand.length);
+  renderAvatar($('your-avatar'), 0, orderedHand.length);
   const yourSeat = $('your-fan').closest('.seat');
   yourSeat.classList.toggle('finished', !orderedHand.length);
   yourSeat.classList.toggle('current', turn);
