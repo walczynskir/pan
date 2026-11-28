@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pl" data-theme="sage">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pan</title>
+<meta name="theme-color" content="#14533f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pan">
+<script defer src="pwa.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script defer src="game-update.js"></script>
+<script defer src="game-install.js"></script><link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css">
+<link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css?v=0.9.0">
+<link rel="stylesheet" href="shared-victory.css"><link rel="stylesheet" href="card-backs.css">
+<link rel="stylesheet" href="games-chest-menu.css"><link rel="stylesheet" href="progress-bar.css">
+<link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="pan.css?v=0.9.0"><link rel="stylesheet" href="theme-gallery.css"><script defer src="shared-victory.js"></script><script defer src="shared-footer.js"></script>
+<script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
+<script defer src="preferences-strings.js"></script>
+<script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
+<script defer src="games-chest-menu.js" data-game="pan"></script><script type="module" src="app.js?v=0.9.0"></script>
+<link rel="stylesheet" href="shared-theme-components.css?v=0.9.0">
+</head><body>
+<header class="masthead gc-theme-header"><h1><img src="logo.svg" alt="" width="38" height="38"> Pan</h1>
+<div class="accessibility"><button id="contrast" type="button" data-t="Kontrast"></button><label><input id="large" type="checkbox" data-label="Większy tekst"> A+</label></div>
+<div class="selectors gc-theme-preferences"><select id="language" aria-label="Język"><option value="de" lang="de" translate="no">Deutsch</option><option value="en" lang="en" translate="no">English</option><option value="es" lang="es" translate="no">Español</option><option value="fr" lang="fr" translate="no">Français</option><option value="it" lang="it" translate="no">Italiano</option><option value="pl" lang="pl" translate="no">Polski</option><option value="uk" lang="uk" translate="no">Українська</option><option value="ar" lang="ar" translate="no">العربية</option><option value="hi" lang="hi" translate="no">हिन्दी</option><option value="zh-Hans" lang="zh-Hans" translate="no">简体中文</option></select><select id="theme" data-label="Motyw"></select></div></header>
+<main id="game-area">
+  <button id="my-progress" class="progress-bar" aria-haspopup="dialog" aria-controls="progress-dialog" translate="no">
+    <strong id="progress-name">Moje postępy</strong>
+    <span class="progress-count"><span aria-hidden="true">✓</span> <bdi id="progress-wins">0</bdi></span>
+    <span class="progress-count" id="progress-next" hidden><span aria-hidden="true">🎁</span> <bdi id="progress-next-count"></bdi></span>
+    <span class="progress-chevron" aria-hidden="true">›</span></button>
+
+<nav class="game-toolbar" data-label="Sterowanie grą">
+<div class="new-buttons"><button id="new" type="button" class="primary gc-theme-action" data-label="Nowa gra"><span aria-hidden="true" class="compact">＋</span><span class="wide" data-t="Nowa gra"></span></button><button id="variants" type="button" data-label="Wybierz wariant" aria-haspopup="dialog" aria-controls="new-dialog"><i aria-hidden="true"></i></button></div>
+<div class="game-tools"><button id="game-picker-button" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no">
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span class="toolbar-label">Inne gry</span></button>
+<button type="button" id="undo" data-label="Cofnij" hidden>↶</button><button type="button" id="redo" data-label="Przywróć" hidden>↷</button>
+<button type="button" id="fullscreen" aria-pressed="false"><span class="fullscreen-icon" aria-hidden="true">⛶</span><span class="fullscreen-label"></span></button>
+<button type="button" id="help-button" data-label="Jak grać" aria-controls="help" aria-haspopup="dialog">?</button>
+<button type="button" id="settings-button" class="shared-settings-button" data-label="Ustawienia" aria-controls="settings" aria-haspopup="dialog"></button>
+</div></nav>
+<section class="game" data-label="Rozgrywka">
+<div id="table" class="felt gc-theme-table" dir="ltr">
+<div id="opponents"></div>
+<div class="center">
+  <div class="pile-panel gc-theme-panel">
+    <button id="pile" type="button" aria-expanded="false" aria-controls="pile-preview move-choices" aria-describedby="pile-hint"><span id="pile-cards"></span><span id="pile-caption"><span id="pile-count"></span><span id="pile-cue" hidden></span></span></button>
+    <ol id="pile-preview" aria-label="Karty na stosie" data-label="Karty na stosie" aria-describedby="pile-order" hidden></ol>
+    <div id="move-choices" role="group" hidden></div>
+  </div>
+  <p id="status" class="gc-theme-panel" role="status"></p>
+</div>
+<span id="pile-order" data-t="Od najniższej do najwyższej karty." hidden></span>
+<div class="seat your-seat gc-theme-panel">
+  <div class="seat-caption"><strong id="your-name"></strong><button id="edit-name-0" class="edit-name" type="button" aria-haspopup="dialog" aria-controls="name-dialog">✎</button><span class="card-count" id="your-count"></span></div>
+  <div class="last-move" id="your-last-move"></div>
+  <div id="your-fan"></div>
+</div>
+</div>
+<div class="controls"><div id="quartet-shortcuts" hidden></div><div id="hand" dir="ltr"></div>
+</div>
+<section id="match-result" aria-labelledby="match-result-title" aria-live="polite" hidden>
+  <h3 id="match-result-title" data-t="Koniec partii"></h3>
+  <p id="match-result-winner"></p><p id="match-result-player"></p>
+  <p id="match-result-pan" class="pan-result"></p>
+  <p id="match-result-limit"></p>
+</section>
+</section>
+<details id="move-history" hidden><summary data-t="Historia ruchów"></summary><p id="history-empty" data-t="Brak zapisanych ruchów"></p><ol id="history-list"></ol></details>
+<dialog id="theme-gallery" aria-labelledby="gallery-title">
+  <form method="dialog"><div class="gallery-heading"><h2 id="gallery-title" data-t="Motywy"></h2><button data-label="Zamknij" autofocus>×</button></div></form>
+  <ul class="theme-grid" id="gallery-ordinary"></ul>
+  <h3 data-t="Motywy za osiągnięcia"></h3>
+  <ul class="theme-grid" id="gallery-rewards"></ul>
+</dialog>
+<dialog id="game-picker" aria-labelledby="game-picker-title" translate="no">
+  <div class="game-picker-header">
+    <h2 id="game-picker-title">Inne gry</h2>
+    <form method="dialog"><button id="game-picker-close" type="submit" aria-label="Zamknij" autofocus>×</button></form>
+  </div>
+  <ul id="game-picker-list" aria-labelledby="game-picker-title"></ul>
+  <a class="all-games game-picker-link" href="https://games-chest.com/">Wszystkie gry</a>
+</dialog>
+<dialog id="progress-dialog" class="progress-summary" aria-labelledby="progress-title">
+<div class="progress-heading"><h2 id="progress-title"></h2><form method="dialog"><button id="progress-close" class="progress-summary-close" autofocus>×</button></form></div>
+<dl id="progress-metrics"></dl><p id="progress-reward-detail" hidden></p></dialog>
+<dialog id="name-dialog" aria-labelledby="name-title">
+  <form id="name-form">
+    <div class="dialog-heading"><h2 id="name-title" data-t="Zmień imię gracza"></h2><button type="button" data-close data-label="Zamknij">×</button></div>
+    <label for="player-name-input" id="player-name-label"></label>
+    <input id="player-name-input" dir="auto" maxlength="16" autocomplete="off" autofocus>
+    <button class="primary" type="submit" data-t="Zapisz"></button>
+  </form>
+</dialog>
+<dialog id="taken-dialog" aria-labelledby="taken-title">
+  <form method="dialog"><div class="dialog-heading"><h2 id="taken-title"></h2><button type="submit" data-label="Zamknij" autofocus>×</button></div></form>
+  <ul id="taken-list" dir="ltr"></ul>
+</dialog>
+<dialog id="new-dialog" aria-labelledby="new-title">
+<form id="new-form"><div class="dialog-heading"><h2 id="new-title" data-t="Nowa gra"></h2><button type="button" data-close data-label="Zamknij" autofocus>×</button></div>
+<div id="variant-fields" class="setup"><label><span data-t="Liczba graczy"></span><select id="players"><option>2</option><option>3</option><option>4</option></select></label><label><span data-t="Talia"></span><select id="deck"><option value="9">9 – A</option><option value="7">7 – A</option></select></label></div>
+<p id="new-warning" data-t="Rozpoczęcie nowej gry przerywa bieżącą rozgrywkę." hidden></p><button type="submit" class="primary" data-t="Rozpocznij"></button></form></dialog>
+<dialog id="help" aria-labelledby="help-title"><form method="dialog"><div class="dialog-heading"><h2 id="help-title" data-t="Jak grać"></h2><button data-label="Zamknij" autofocus>×</button></div></form>
+<p data-t="Zasady Pana"></p><p data-t="Trójka otwarcia"></p><p data-t="Zasady dobierania"></p><p data-t="Zasady zakończenia Pana"></p><p data-t="Sterowanie Panem"></p><p id="pile-hint" data-t="Przytrzymaj stos, aby przejrzeć karty."></p><p data-save-help></p></dialog>
+<dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
+  <div class="settings-shell">
+    <header class="settings-header">
+      <div class="settings-heading"><h2 id="settings-title" data-t="Ustawienia"></h2><button class="settings-close" type="button" data-label="Zamknij" autofocus>×</button></div>
+    </header>
+    <div class="settings-body">
+      <div class="settings-section">
+        <div class="setting-item">
+          <div class="setting-row pace-row">
+            <label for="difficulty"><span class="setting-caption"><span data-t="Poziom trudności"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
+            <select id="difficulty"><option value="easy" data-t="Łatwy"></option><option value="medium" data-t="Średni"></option><option value="hard" data-t="Trudny"></option></select>
+            <button type="button" class="setting-info" aria-controls="difficulty-note" aria-expanded="false" data-label="Informacje o ustawieniu">ⓘ</button>
+          </div>
+          <p id="difficulty-note" class="setting-description" data-t="Opis trudności Pana" hidden></p>
+        </div>
+        <div class="setting-item">
+          <div class="setting-row pace-row">
+            <label for="play-pace"><span class="setting-caption"><span data-t="Tempo gry"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
+            <select id="play-pace"><option value="fast" data-t="Szybkie"></option><option value="normal" data-t="Normalne"></option><option value="slow" data-t="Wolne"></option></select>
+            <button type="button" class="setting-info" aria-controls="pace-note" aria-expanded="false" data-label="Informacje o ustawieniu">ⓘ</button>
+          </div>
+          <p id="pace-note" class="setting-description" data-t="Opis tempa Pana" hidden></p>
+        </div>
+        <div class="setting-item">
+          <div class="setting-row pace-row">
+            <label for="finish-mode"><span class="setting-caption"><span data-t="Po pozbyciu się kart"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
+            <select id="finish-mode"><option value="background" data-t="Dograj w tle"></option><option value="watch" data-t="Pokaż dalszą grę"></option></select>
+            <button type="button" class="setting-info" aria-controls="finish-mode-note" aria-expanded="false" data-label="Informacje o ustawieniu">ⓘ</button>
+          </div>
+          <p id="finish-mode-note" class="setting-description" data-t="Opis dogrywki Pana" hidden></p>
+        </div>
+        <div class="setting-item">
+          <div class="setting-row pace-row">
+            <label for="move-limit"><span class="setting-caption"><span data-t="Limit ruchów"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
+            <select id="move-limit"><option value="300">300</option><option value="600">600</option><option value="0" data-t="Bez limitu"></option></select>
+            <button type="button" class="setting-info" aria-controls="move-limit-note" aria-expanded="false" data-label="Informacje o ustawieniu">ⓘ</button>
+          </div>
+          <p id="move-limit-note" class="setting-description" data-t="Opis limitu Pana" hidden></p>
+        </div>
+        <div class="setting-item">
+          <div class="setting-row">
+            <label><input id="show-history" type="checkbox"><span class="setting-caption"><span data-t="Cofnij i przywróć"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
+            <button type="button" class="setting-info" aria-controls="undo-note" aria-expanded="false" data-label="Informacje o ustawieniu">ⓘ</button>
+          </div>
+          <p id="undo-note" class="setting-description" data-t="Cofnij ostatnie zagranie" hidden></p>
+        </div>
+        <div class="setting-item">
+          <div class="setting-row">
+            <label><input id="show-move-history" type="checkbox"><span class="setting-caption"><span data-t="Historia ruchów"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
+            <button type="button" class="setting-info" aria-controls="history-note" aria-expanded="false" data-label="Informacje o ustawieniu">ⓘ</button>
+          </div>
+          <p id="history-note" class="setting-description" data-t="Opis historii Pana" hidden></p>
+        </div>
+      </div>
+      <section class="settings-section" aria-labelledby="backup-title">
+        <h3 id="backup-title"></h3>
+        <p id="backup-note" class="settings-file-scope"></p>
+        <div class="settings-backup-actions"><button id="export" type="button"></button><button id="import" type="button"></button></div>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden><p id="backup-status" role="status"></p>
+      </section>
+    </div>
+  </div>
+</dialog>
+<dialog id="confirm-import" aria-labelledby="import-title"><form method="dialog"><h2 id="import-title"></h2><p id="import-note"></p><button data-t="Anuluj" autofocus></button> <button value="restore" class="primary" id="restore"></button></form></dialog>
+</main>
+<footer class="game-footer">
+  <section class="support-causes" aria-labelledby="support-title" translate="no">
+    <h2 id="support-title" data-footer-copy="title">Dobra gra może zrobić coś dobrego.</h2>
+    <p data-footer-copy="intro">Jeśli chcesz, wesprzyj pomoc osobom dotkniętym wojną w Ukrainie lub psom i kotom w Gdyni.</p>
+    <div class="support-links">
+      <a href="https://www.pah.org.pl/gdzie-dzialamy/ukraina/" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🇺🇦</b> <span data-footer-copy="ukraine">Pomoc Ukrainie · PAH</span> <b aria-hidden="true">↗</b></a>
+      <a href="https://ciapkowo.pl/" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🐾</b> <span data-footer-copy="shelter">Pomoc psom i kotom · Ciapkowo w Gdyni</span> <b aria-hidden="true">↗</b></a>
+    </div>
+    <p class="support-note" data-footer-copy="note">Linki prowadzą do oficjalnych stron organizacji. Nie zbieramy wpłat ani nie pobieramy prowizji.</p>
+  </section>
+  <div class="footer-details">
+    <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
+    <span id="footer-version" translate="no">v0.9.0</span>
+    <span id="save-note" role="status" translate="no"></span>
+  </div>
+</footer>
+</body></html>
