@@ -1,3 +1,4 @@
+import { createAvatarEditor } from './shared-player-editor.js?v=1';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=0.9.8';
@@ -11,19 +12,6 @@ const read = (key, fallback) => {
 };
 const boardKey = 'games-chest-pan.board.v1';
 const profileKey = 'games-chest-pan.profile.v1';
-const avatarKey = 'games-chest-pan.avatar.v1';
-const installedAvatars = read(avatarKey, '');
-let avatars = Array.isArray(installedAvatars) ? installedAvatars : [installedAvatars];
-const avatarPresets = ['♠', '♥', '♦', '♣', '♛', '★'];
-const avatarPortraits = {
-  dragon: 'Smok', ninja: 'Ninja', detective: 'Detektyw',
-  astronaut: 'Astronauta', artist: 'Artysta', robot: 'Robot'
-};
-let cropImage;
-let cropDrag;
-let avatarPlayer = 0;
-let draftPhoto = '';
-let photoRequest = 0;
 const playerCounts = [2, 3, 4];
 const lowestRanks = [7, 9];
 const paces = {
@@ -47,6 +35,21 @@ const defaultName = index => t(({
   2: ['Ty', 'Północ'], 3: ['Ty', 'Zachód', 'Wschód'], 4: ['Ty', 'Zachód', 'Północ', 'Wschód']
 })[game.hands.length][index]);
 const playerName = index => prefs.names[index] || defaultName(index);
+const avatarEditor = createAvatarEditor({
+  storageKey: 'games-chest-pan.avatar.v1', buttonPrefix: 'edit-avatar-',
+  playerName, defaultName, language: () => prefs.language, translate: key => t(key),
+  getName: player => prefs.names[player] ?? '', legacyEmblems: ['♠', '♥', '♦', '♣', '♛', '★'],
+  saveName(player, name) {
+    const names = prefs.names.slice();
+    names[player] = Array.from(name.trim()).slice(0, 16).join('');
+    try {
+      localStorage.setItem(profileKey, JSON.stringify({ prefs: { ...prefs, names }, results }));
+      prefs = { ...prefs, names };
+      return true;
+    } catch { return false; }
+  },
+  onSave: render, onOpen: () => clearTimeout(timer), onClose: scheduleComputer
+});
 const rankOrder = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const rankIndex = card => rankOrder.indexOf(card.slice(0, -1));
 const compareRanks = (a, b) => rankIndex(a) - rankIndex(b);
@@ -227,70 +230,8 @@ function handFan(hand, player) {
   return fan;
 }
 
-function avatarFace(player, choice) {
-  const photo = choice?.startsWith('data:image/');
-  const portrait = Object.hasOwn(avatarPortraits, choice);
-  const face = document.createElement(photo || portrait ? 'img' : 'span');
-  face.setAttribute('aria-hidden', 'true');
-  if (photo) {
-    face.src = choice;
-    face.alt = '';
-  } else if (portrait) {
-    face.src = 'avatars/' + choice + '.png';
-    face.className = 'avatar-portrait';
-    face.alt = '';
-  } else if (avatarPresets.includes(choice)) {
-    face.className = 'avatar-emblem';
-    face.dataset.emblem = choice;
-    face.textContent = choice;
-  } else face.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(prefs.language) ?? '';
-  return face;
-}
-
-function renderAvatarPreview() {
-  $('avatar-crop-controls').hidden = !cropImage;
-  $('avatar-preview').classList.toggle('cropping', Boolean(cropImage));
-  if (cropImage) {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 192;
-    $('avatar-preview').replaceChildren(canvas);
-    drawAvatarCrop();
-  } else $('avatar-preview').replaceChildren(avatarFace(avatarPlayer, draftPhoto));
-  $('avatar-reset').disabled = !draftPhoto && !cropImage;
-  for (const button of $('avatar-presets').children) {
-    if (Object.hasOwn(avatarPortraits, button.dataset.emblem)) {
-      button.setAttribute('aria-label', t(avatarPortraits[button.dataset.emblem]));
-    }
-    button.setAttribute('aria-pressed', String(button.dataset.emblem === draftPhoto));
-  }
-}
-
-function chooseAvatarPreset(choice) {
-  photoRequest++;
-  cropImage = cropDrag = null;
-  $('avatar-form').querySelector('[type=submit]').disabled = false;
-  draftPhoto = choice;
-  $('avatar-file').value = '';
-  $('avatar-error').textContent = '';
-  renderAvatarPreview();
-}
-
 function renderAvatar(node, player, length) {
-  const edit = document.createElement('button');
-  edit.type = 'button';
-  edit.id = 'edit-avatar-' + player;
-  edit.className = 'edit-avatar';
-  edit.setAttribute('aria-label', t('Zmień awatar') + ' · ' + playerName(player));
-  edit.setAttribute('aria-haspopup', 'dialog');
-  edit.setAttribute('aria-controls', 'avatar-dialog');
-  edit.append(avatarFace(player, avatars[player]));
-  edit.onclick = () => {
-    avatarPlayer = player;
-    $('avatar-title').textContent = t('Zmień awatar') + ' · ' + playerName(player);
-    chooseAvatarPreset(avatars[player] ?? '');
-    openDialog('avatar-dialog');
-  };
-  node.replaceChildren(edit);
+  node.replaceChildren(avatarEditor.button(player));
   const badge = document.createElement('span');
   badge.className = 'card-count';
   badge.setAttribute('role', 'img');
@@ -304,21 +245,6 @@ function renderAvatar(node, player, length) {
   if (loser) badge.classList.add('pan-loser-label');
   node.append(badge);
 }
-
-function configureNameButton(button, player) {
-  button.setAttribute('aria-label', t('Zmień imię gracza') + ' · ' + playerName(player));
-  button.onclick = () => {
-    editingPlayer = player;
-    $('player-name-label').textContent = defaultName(player);
-    const input = $('player-name-input');
-    input.placeholder = defaultName(player);
-    input.value = prefs.names[player];
-    openDialog('name-dialog');
-    input.select();
-  };
-}
-
-let editingPlayer;
 
 function renderLastMove(node, player) {
   const move = game.lastMoves?.[player] ?? (game.lastMove?.player === player ? game.lastMove : null);
@@ -470,21 +396,12 @@ function render() {
     const move = document.createElement('div');
     move.className = 'last-move';
     renderLastMove(move, offset + 1);
-    const edit = document.createElement('button');
-    edit.id = 'edit-name-' + (offset + 1);
-    edit.type = 'button';
-    edit.className = 'edit-name';
-    edit.textContent = '✎';
-    edit.setAttribute('aria-haspopup', 'dialog');
-    edit.setAttribute('aria-controls', 'name-dialog');
-    configureNameButton(edit, offset + 1);
-    caption.append(name, edit);
+    caption.append(name);
     seat.append(avatar, caption, handFan(hand, offset + 1), move);
     return seat;
   }));
   renderPile(turn && take > 0);
   $('your-name').textContent = playerName(0);
-  configureNameButton($('edit-name-0'), 0);
   const orderedHand = game.hands[0].slice().sort(compareRanks);
   renderAvatar($('your-avatar'), 0, orderedHand.length);
   const yourSeat = $('your-fan').closest('.seat');
@@ -630,7 +547,7 @@ function showDrawChoice() {
 }
 
 document.addEventListener('click', event => {
-  if (event.target.closest('.edit-avatar')) { closeMoveChoice(); return; }
+  if (event.target.closest('.player-avatar-button')) { closeMoveChoice(); return; }
   if (!moveChoice || $('move-choices').contains(event.target) || event.target.closest('.quartet-shortcut, #hand button')) return;
   event.preventDefault();
   event.stopPropagation();
@@ -787,117 +704,6 @@ window.addEventListener('blur', () => finishPilePress(false));
 
 $('help-button').onclick = () => openDialog('help');
 $('settings-button').onclick = () => openDialog('settings');
-function avatarCropGeometry() {
-  const { naturalWidth: width, naturalHeight: height } = cropImage;
-  const size = Math.min(width, height) * 100 / $('avatar-zoom').valueAsNumber;
-  return { size, horizontal: width - size, vertical: height - size };
-}
-
-function drawAvatarCrop() {
-  const canvas = $('avatar-preview').firstElementChild;
-  const { size, horizontal, vertical } = avatarCropGeometry();
-  canvas.getContext('2d').drawImage(cropImage,
-    horizontal * $('avatar-x').valueAsNumber / 100, vertical * $('avatar-y').valueAsNumber / 100,
-    size, size, 0, 0, canvas.width, canvas.height);
-}
-
-for (const id of ['avatar-zoom', 'avatar-x', 'avatar-y']) $(id).oninput = drawAvatarCrop;
-const cropPreview = $('avatar-preview');
-cropPreview.onpointerdown = event => {
-  if (!cropImage || !event.isPrimary || event.button !== 0) return;
-  cropDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-  cropPreview.setPointerCapture(event.pointerId);
-};
-cropPreview.onpointermove = event => {
-  if (cropDrag?.id !== event.pointerId) return;
-  const { size, horizontal, vertical } = avatarCropGeometry();
-  const scale = size / cropPreview.clientWidth;
-  if (horizontal) $('avatar-x').valueAsNumber -= (event.clientX - cropDrag.x) * scale * 100 / horizontal;
-  if (vertical) $('avatar-y').valueAsNumber -= (event.clientY - cropDrag.y) * scale * 100 / vertical;
-  cropDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-  drawAvatarCrop();
-};
-cropPreview.onlostpointercapture = () => { cropDrag = null; };
-
-$('avatar-file').onchange = async event => {
-  const file = event.target.files[0];
-  if (!file) return;
-  const request = ++photoRequest;
-  const submit = $('avatar-form').querySelector('[type=submit]');
-  submit.disabled = true;
-  const extension = file.name.split('.').at(-1).toLowerCase();
-  const fileTypes = { jpg: 'jpeg', jpeg: 'jpeg', jfif: 'jpeg', png: 'png', webp: 'webp',
-    gif: 'gif', avif: 'avif', heic: 'heic', heif: 'heif', bmp: 'bmp' };
-  const type = Object.hasOwn(fileTypes, extension) ? fileTypes[extension] : '';
-  const source = type && !file.type.startsWith('image/') ? file.slice(0, file.size, 'image/' + type) : file;
-  const url = URL.createObjectURL(source);
-  try {
-    const image = new Image();
-    await new Promise((resolve, reject) => {
-      image.onload = resolve;
-      image.onerror = reject;
-      image.src = url;
-    });
-    if (request !== photoRequest) return;
-    cropImage = image;
-    draftPhoto = '';
-    $('avatar-zoom').value = 100;
-    $('avatar-x').value = $('avatar-y').value = 50;
-    $('avatar-error').textContent = '';
-    renderAvatarPreview();
-  } catch {
-    if (request === photoRequest) {
-      $('avatar-file').value = '';
-      $('avatar-error').textContent = t('Nie udało się wczytać tego pliku. Spróbuj użyć JPG lub PNG.');
-    }
-  } finally {
-    URL.revokeObjectURL(url);
-    if (request === photoRequest) submit.disabled = false;
-  }
-};
-$('avatar-presets').replaceChildren(...[...Object.keys(avatarPortraits), ...avatarPresets].map(emblem => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.emblem = emblem;
-  if (Object.hasOwn(avatarPortraits, emblem)) {
-    button.append(avatarFace(0, emblem));
-    button.setAttribute('aria-label', t(avatarPortraits[emblem]));
-  } else button.textContent = emblem;
-  button.onclick = () => chooseAvatarPreset(emblem);
-  return button;
-}));
-$('avatar-reset').onclick = () => chooseAvatarPreset('');
-$('avatar-form').onsubmit = event => {
-  event.preventDefault();
-  try {
-    if (cropImage) draftPhoto = cropPreview.firstElementChild.toDataURL('image/webp', .82);
-    const next = Array.from({ length: 4 }, (_, index) => index === avatarPlayer ? draftPhoto : (avatars[index] ?? ''));
-    localStorage.setItem(avatarKey, JSON.stringify(next));
-    avatars = next;
-    $('avatar-dialog').close();
-    render();
-  } catch { $('avatar-error').textContent = t('Nie udało się zapisać partii.'); }
-};
-$('avatar-dialog').addEventListener('close', () => {
-  photoRequest++;
-  cropImage = cropDrag = null;
-  $('avatar-form').querySelector('[type=submit]').disabled = false;
-  $('edit-avatar-' + avatarPlayer)?.focus({ preventScroll: true });
-  scheduleComputer();
-});
-
-$('name-form').onsubmit = event => {
-  event.preventDefault();
-  const names = prefs.names.slice();
-  names[editingPlayer] = $('player-name-input').value.trim();
-  prefs = { ...prefs, names };
-  save();
-  $('name-dialog').close();
-};
-$('name-dialog').addEventListener('close', () => {
-  $('edit-name-' + editingPlayer)?.focus({ preventScroll: true });
-});
-
 function start() {
   game = deal(prefs);
   id = newId();
