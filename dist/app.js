@@ -1,6 +1,6 @@
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=0.9.7';
+import { text } from './pan-copy.js?v=0.9.8';
 import { bindSettingsDialog } from './shared-settings.js';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=0.1.14';
 
@@ -821,12 +821,19 @@ $('avatar-file').onchange = async event => {
   const request = ++photoRequest;
   const submit = $('avatar-form').querySelector('[type=submit]');
   submit.disabled = true;
-  const url = URL.createObjectURL(file);
+  const extension = file.name.split('.').at(-1).toLowerCase();
+  const fileTypes = { jpg: 'jpeg', jpeg: 'jpeg', jfif: 'jpeg', png: 'png', webp: 'webp',
+    gif: 'gif', avif: 'avif', heic: 'heic', heif: 'heif', bmp: 'bmp' };
+  const type = Object.hasOwn(fileTypes, extension) ? fileTypes[extension] : '';
+  const source = type && !file.type.startsWith('image/') ? file.slice(0, file.size, 'image/' + type) : file;
+  const url = URL.createObjectURL(source);
   try {
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024) throw new Error();
     const image = new Image();
-    image.src = url;
-    await image.decode();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = url;
+    });
     if (request !== photoRequest) return;
     cropImage = image;
     draftPhoto = '';
@@ -835,7 +842,10 @@ $('avatar-file').onchange = async event => {
     $('avatar-error').textContent = '';
     renderAvatarPreview();
   } catch {
-    if (request === photoRequest) $('avatar-error').textContent = t('Nie udało się wczytać zdjęcia.');
+    if (request === photoRequest) {
+      $('avatar-file').value = '';
+      $('avatar-error').textContent = t('Nie udało się wczytać tego pliku. Spróbuj użyć JPG lub PNG.');
+    }
   } finally {
     URL.revokeObjectURL(url);
     if (request === photoRequest) submit.disabled = false;

@@ -1,3 +1,7 @@
+# 0.9.8
+
+- Przyjmowanie zdjęć w formatach obsługiwanych przez urządzenie oraz plików bez rozpoznanego typu.
+
 # 0.9.7
 
 - Kadrowanie zdjęcia awatara przez przeciąganie i suwaki oraz sześć ilustrowanych awatarów Fluent Emoji.
