@@ -466,12 +466,12 @@ dialog::backdrop { background: #101e1bb0; }
 }
 
 
-#edit-avatar {
+.edit-avatar {
   display: grid; place-items: center; min-block-size: 0; inline-size: 100%; block-size: 100%;
   padding: 0; border: 0; border-radius: 50%; background: transparent;
   color: inherit; font: inherit; pointer-events: auto; overflow: hidden;
 }
-#edit-avatar img, #avatar-preview img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.edit-avatar img, #avatar-preview img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 #avatar-preview {
   margin: 0 auto 12px; display: grid; place-items: center; overflow: hidden;
   inline-size: 88px; block-size: 88px; border-radius: 50%;
@@ -479,3 +479,21 @@ dialog::backdrop { background: #101e1bb0; }
 }
 #avatar-file { display: block; max-inline-size: 100%; margin-block: 6px 12px; }
 #avatar-error:empty { display: none; }
+
+
+#avatar-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 12px; }
+#avatar-presets button, .avatar-emblem {
+  background: var(--emblem-bg, var(--table-panel)); color: #fff;
+  font-weight: 750;
+}
+#avatar-presets button { min-inline-size: 44px; font-size: 1.25rem; }
+#avatar-presets button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.avatar-emblem { display: grid; place-items: center; inline-size: 100%; block-size: 100%; font-size: 1.35em; }
+[data-emblem="♠"] { --emblem-bg: #303b68; }
+[data-emblem="♥"] { --emblem-bg: #91344a; }
+[data-emblem="♦"] { --emblem-bg: #875025; }
+[data-emblem="♣"] { --emblem-bg: #256250; }
+[data-emblem="♛"] { --emblem-bg: #573e78; }
+[data-emblem="★"] { --emblem-bg: #75562b; }
+#table .pan-loser .avatar-emblem { background: transparent; }
+:root[data-theme="contrast"] :is(#avatar-presets button, .avatar-emblem) { background: #111; color: #fff; }

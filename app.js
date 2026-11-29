@@ -1,6 +1,6 @@
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=0.9.5';
+import { text } from './pan-copy.js?v=0.9.6';
 import { bindSettingsDialog } from './shared-settings.js';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=0.1.14';
 
@@ -12,7 +12,10 @@ const read = (key, fallback) => {
 const boardKey = 'games-chest-pan.board.v1';
 const profileKey = 'games-chest-pan.profile.v1';
 const avatarKey = 'games-chest-pan.avatar.v1';
-let avatarPhoto = read(avatarKey, '');
+const installedAvatars = read(avatarKey, '');
+let avatars = Array.isArray(installedAvatars) ? installedAvatars : [installedAvatars];
+const avatarPresets = ['♠', '♥', '♦', '♣', '♛', '★'];
+let avatarPlayer = 0;
 let draftPhoto = '';
 let photoRequest = 0;
 const playerCounts = [2, 3, 4];
@@ -218,40 +221,54 @@ function handFan(hand, player) {
   return fan;
 }
 
-function avatarFace(player, photo) {
-  const initial = document.createElement(photo ? 'img' : 'span');
-  initial.setAttribute('aria-hidden', 'true');
+function avatarFace(player, choice) {
+  const photo = choice?.startsWith('data:image/');
+  const face = document.createElement(photo ? 'img' : 'span');
+  face.setAttribute('aria-hidden', 'true');
   if (photo) {
-    initial.src = photo;
-    initial.alt = '';
-  } else initial.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(prefs.language) ?? '';
-  return initial;
+    face.src = choice;
+    face.alt = '';
+  } else if (avatarPresets.includes(choice)) {
+    face.className = 'avatar-emblem';
+    face.dataset.emblem = choice;
+    face.textContent = choice;
+  } else face.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(prefs.language) ?? '';
+  return face;
 }
 
 function renderAvatarPreview() {
-  $('avatar-preview').replaceChildren(avatarFace(0, draftPhoto));
+  $('avatar-preview').replaceChildren(avatarFace(avatarPlayer, draftPhoto));
   $('avatar-reset').disabled = !draftPhoto;
+  for (const button of $('avatar-presets').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.emblem === draftPhoto));
+  }
+}
+
+function chooseAvatarPreset(choice) {
+  photoRequest++;
+  $('avatar-form').querySelector('[type=submit]').disabled = false;
+  draftPhoto = choice;
+  $('avatar-file').value = '';
+  $('avatar-error').textContent = '';
+  renderAvatarPreview();
 }
 
 function renderAvatar(node, player, length) {
-  const initial = avatarFace(player, player === 0 ? avatarPhoto : '');
-  if (player === 0) {
-    const edit = document.createElement('button');
-    edit.type = 'button';
-    edit.id = 'edit-avatar';
-    edit.setAttribute('aria-label', t('Twój awatar'));
-    edit.setAttribute('aria-haspopup', 'dialog');
-    edit.setAttribute('aria-controls', 'avatar-dialog');
-    edit.append(initial);
-    edit.onclick = () => {
-      draftPhoto = avatarPhoto;
-      $('avatar-file').value = '';
-      $('avatar-error').textContent = '';
-      renderAvatarPreview();
-      openDialog('avatar-dialog');
-    };
-    node.replaceChildren(edit);
-  } else node.replaceChildren(initial);
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.id = 'edit-avatar-' + player;
+  edit.className = 'edit-avatar';
+  edit.setAttribute('aria-label', t('Zmień awatar') + ' · ' + playerName(player));
+  edit.setAttribute('aria-haspopup', 'dialog');
+  edit.setAttribute('aria-controls', 'avatar-dialog');
+  edit.append(avatarFace(player, avatars[player]));
+  edit.onclick = () => {
+    avatarPlayer = player;
+    $('avatar-title').textContent = t('Zmień awatar') + ' · ' + playerName(player);
+    chooseAvatarPreset(avatars[player] ?? '');
+    openDialog('avatar-dialog');
+  };
+  node.replaceChildren(edit);
   const badge = document.createElement('span');
   badge.className = 'card-count';
   badge.setAttribute('role', 'img');
@@ -591,6 +608,7 @@ function showDrawChoice() {
 }
 
 document.addEventListener('click', event => {
+  if (event.target.closest('.edit-avatar')) { closeMoveChoice(); return; }
   if (!moveChoice || $('move-choices').contains(event.target) || event.target.closest('.quartet-shortcut, #hand button')) return;
   event.preventDefault();
   event.stopPropagation();
@@ -771,20 +789,21 @@ $('avatar-file').onchange = async event => {
     if (request === photoRequest) submit.disabled = false;
   }
 };
-$('avatar-reset').onclick = () => {
-  photoRequest++;
-  $('avatar-form').querySelector('[type=submit]').disabled = false;
-  draftPhoto = '';
-  $('avatar-file').value = '';
-  $('avatar-error').textContent = '';
-  renderAvatarPreview();
-};
+$('avatar-presets').replaceChildren(...avatarPresets.map(emblem => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.emblem = emblem;
+  button.textContent = emblem;
+  button.onclick = () => chooseAvatarPreset(emblem);
+  return button;
+}));
+$('avatar-reset').onclick = () => chooseAvatarPreset('');
 $('avatar-form').onsubmit = event => {
   event.preventDefault();
   try {
-    if (draftPhoto) localStorage.setItem(avatarKey, JSON.stringify(draftPhoto));
-    else localStorage.removeItem(avatarKey);
-    avatarPhoto = draftPhoto;
+    const next = Array.from({ length: 4 }, (_, index) => index === avatarPlayer ? draftPhoto : (avatars[index] ?? ''));
+    localStorage.setItem(avatarKey, JSON.stringify(next));
+    avatars = next;
     $('avatar-dialog').close();
     render();
   } catch { $('avatar-error').textContent = t('Nie udało się zapisać partii.'); }
@@ -792,7 +811,7 @@ $('avatar-form').onsubmit = event => {
 $('avatar-dialog').addEventListener('close', () => {
   photoRequest++;
   $('avatar-form').querySelector('[type=submit]').disabled = false;
-  $('edit-avatar')?.focus({ preventScroll: true });
+  $('edit-avatar-' + avatarPlayer)?.focus({ preventScroll: true });
   scheduleComputer();
 });
 
