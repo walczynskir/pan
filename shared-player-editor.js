@@ -55,7 +55,7 @@ const editorMarkup = `<dialog id="avatar-dialog" aria-labelledby="avatar-title">
 export function createAvatarEditor({
   storageKey: key, playerName, language = () => 'pl', translate = value => value,
   getName, defaultName, maxNameLength = 16, saveName, onSave, onOpen, onClose,
-  buttonPrefix = 'player-avatar-', legacyEmblems = []
+  buttonPrefix = 'player-avatar-'
 }) {
   document.body.insertAdjacentHTML('beforeend', editorMarkup);
   const $ = id => document.getElementById(id);
@@ -63,7 +63,9 @@ export function createAvatarEditor({
   let photos = [];
   try {
     const stored = JSON.parse(localStorage.getItem(key));
-    photos = Array.isArray(stored) ? stored : typeof stored === 'string' ? [stored] : [];
+    const entries = Array.isArray(stored) ? stored : typeof stored === 'string' ? [stored] : [];
+    photos = entries.map(value => typeof value === 'string' &&
+      (value.startsWith('data:image/') || Object.hasOwn(portraits, value)) ? value : '');
   } catch {}
   let avatarPlayer = 0;
   let returnFocus;
@@ -83,8 +85,7 @@ export function createAvatarEditor({
       element.src = portrait ? 'avatars/' + photo + '.png' : photo;
       if (portrait) element.className = 'player-avatar-portrait';
       element.alt = '';
-    } else if (legacyEmblems.includes(photo)) element.textContent = photo;
-    else element.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(language()) ?? '';
+    } else element.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(language()) ?? '';
     return element;
   }
 
@@ -184,7 +185,7 @@ export function createAvatarEditor({
     }
   };
 
-  $('avatar-presets').replaceChildren(...[...Object.keys(portraits), ...legacyEmblems].map(preset => {
+  $('avatar-presets').replaceChildren(...Object.keys(portraits).map(preset => {
     const choice = document.createElement('button');
     choice.type = 'button';
     choice.dataset.preset = preset;

@@ -1,4 +1,4 @@
-import { createAvatarEditor } from './shared-player-editor.js?v=1';
+import { createAvatarEditor } from './shared-player-editor.js?v=2';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=0.9.8';
@@ -38,7 +38,7 @@ const playerName = index => prefs.names[index] || defaultName(index);
 const avatarEditor = createAvatarEditor({
   storageKey: 'games-chest-pan.avatar.v1', buttonPrefix: 'edit-avatar-',
   playerName, defaultName, language: () => prefs.language, translate: key => t(key),
-  getName: player => prefs.names[player] ?? '', legacyEmblems: ['♠', '♥', '♦', '♣', '♛', '★'],
+  getName: player => prefs.names[player] ?? '',
   saveName(player, name) {
     const names = prefs.names.slice();
     names[player] = Array.from(name.trim()).slice(0, 16).join('');
