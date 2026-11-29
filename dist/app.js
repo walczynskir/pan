@@ -700,6 +700,10 @@ function showPile() {
     item.append(face);
     return item;
   }));
+  const cards = $('pile-cards').getBoundingClientRect();
+  const panel = pilePreview.offsetParent ?? pile.parentElement;
+  const origin = panel.getBoundingClientRect().top + panel.clientTop;
+  pilePreview.style.setProperty('--pile-preview-center', (cards.top + cards.height / 2 - origin) + 'px');
   pilePreview.hidden = false;
   pile.setAttribute('aria-expanded', 'true');
 }

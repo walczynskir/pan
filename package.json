@@ -5,5 +5,5 @@
   "scripts": {
     "test": "node --test && node scripts/release-version.mjs --check"
   },
-  "version": "0.9.8"
+  "version": "0.9.9"
 }

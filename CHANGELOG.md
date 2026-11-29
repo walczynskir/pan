@@ -1,3 +1,7 @@
+# 0.9.9
+
+- Podgląd kart po przytrzymaniu pozostaje wyśrodkowany w miejscu stosu.
+
 # 0.9.8
 
 - Przyjmowanie zdjęć w formatach obsługiwanych przez urządzenie oraz plików bez rozpoznanego typu.
