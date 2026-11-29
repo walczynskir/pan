@@ -1,3 +1,7 @@
+# 0.10.1
+
+- Ujednolicono zestaw gotowych awatarów z pozostałymi grami.
+
 # 0.10.0
 
 - Wspólny edytor imienia i awatara przy stole, wraz z kadrowaniem i ilustracjami.
