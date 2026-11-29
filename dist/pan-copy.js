@@ -1,7 +1,8 @@
 import { languages, translate } from './locale.js';
 
 const rows = {
-  'Twój awatar': ['Your avatar','Dein Avatar','Tu avatar','Votre avatar','Il tuo avatar','Ваш аватар','صورتك الرمزية','आपका अवतार','你的头像'],
+  'Zmień awatar': ['Change avatar','Avatar ändern','Cambiar avatar','Changer d’avatar','Cambia avatar','Змінити аватар','غيّر صورتك الرمزية','अवतार बदलें','更改头像'],
+  'Gotowe awatary': ['Preset avatars','Avatar-Auswahl','Avatares disponibles','Avatars proposés','Avatar disponibili','Готові аватари','صور رمزية جاهزة','उपलब्ध अवतार','预设头像'],
   'Wybierz zdjęcie': ['Choose a photo','Foto auswählen','Elegir foto','Choisir une photo','Scegli una foto','Вибрати фото','اختر صورة','फ़ोटो चुनें','选择照片'],
   'Przywróć inicjał': ['Restore initial','Initiale wiederherstellen','Restaurar inicial','Rétablir l’initiale','Ripristina iniziale','Відновити ініціал','استعادة الحرف الأول','आद्याक्षर वापस लाएँ','恢复首字母'],
   'Nie udało się wczytać zdjęcia.': ['Could not load the photo.','Das Foto konnte nicht geladen werden.','No se pudo cargar la foto.','Impossible de charger la photo.','Impossibile caricare la foto.','Не вдалося завантажити фото.','تعذّر تحميل الصورة.','फ़ोटो लोड नहीं हो सकी।','无法加载照片。'],

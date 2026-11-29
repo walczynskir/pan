@@ -1,3 +1,7 @@
+# 0.9.6
+
+- Edycja awatara każdego gracza, sześć gotowych emblematów i niezależna obsługa kliknięcia awatara nad stołem.
+
 # 0.9.5
 
 - Większe awatary i możliwość użycia własnego zdjęcia zapisanego na urządzeniu.

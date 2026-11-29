@@ -16,11 +16,11 @@
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css?v=0.9.0">
 <link rel="stylesheet" href="shared-victory.css"><link rel="stylesheet" href="card-backs.css">
 <link rel="stylesheet" href="games-chest-menu.css"><link rel="stylesheet" href="progress-bar.css">
-<link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="pan.css?v=0.9.5"><link rel="stylesheet" href="theme-gallery.css"><script defer src="shared-victory.js"></script><script defer src="shared-footer.js"></script>
+<link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="pan.css?v=0.9.6"><link rel="stylesheet" href="theme-gallery.css"><script defer src="shared-victory.js"></script><script defer src="shared-footer.js"></script>
 <script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
 <script defer src="preferences-strings.js"></script>
 <script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
-<script defer src="games-chest-menu.js" data-game="pan"></script><script type="module" src="app.js?v=0.9.5"></script>
+<script defer src="games-chest-menu.js" data-game="pan"></script><script type="module" src="app.js?v=0.9.6"></script>
 <link rel="stylesheet" href="shared-theme-components.css?v=0.9.0">
 </head><body>
 <header class="masthead gc-theme-header"><h1><img src="logo.svg?v=0.9.1" alt="" width="38" height="38"> Pan</h1>
@@ -98,8 +98,9 @@
 </dialog>
 <dialog id="avatar-dialog" aria-labelledby="avatar-title">
   <form id="avatar-form">
-    <div class="dialog-heading"><h2 id="avatar-title" data-t="Twój awatar"></h2><button type="button" data-close data-label="Zamknij">×</button></div>
+    <div class="dialog-heading"><h2 id="avatar-title"></h2><button type="button" data-close data-label="Zamknij">×</button></div>
     <div id="avatar-preview" aria-hidden="true"></div>
+    <div id="avatar-presets" role="group" data-label="Gotowe awatary"></div>
     <label for="avatar-file" data-t="Wybierz zdjęcie"></label>
     <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp" autofocus>
     <p id="avatar-error" role="status"></p>
@@ -194,7 +195,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.9.5</span>
+    <span id="footer-version" translate="no">v0.9.6</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
