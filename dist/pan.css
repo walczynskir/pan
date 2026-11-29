@@ -62,8 +62,9 @@ main { padding-block: 10px; }
 @media (max-width: 410px) { .masthead { grid-template-columns: minmax(0,1fr) auto; } #contrast { font-size: .8rem; padding-inline: .4rem; max-inline-size: 126px; overflow-wrap: anywhere; } }
 .game { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 8px; }
 .felt {
-  --seat-height: 114px;
-  --pile-height: 124px;
+  --seat-height: 122px;
+  --avatar-size: 40px;
+  --pile-height: 218px;
   position: relative; padding: 8px; display: grid;
   grid-template-rows: var(--seat-height) calc(var(--pile-height) + 3.5rem) var(--seat-height);
   background: var(--wash); color: #fff; border-radius: 12px;
@@ -91,12 +92,14 @@ main { padding-block: 10px; }
 }
 #opponents { display: flex; justify-content: center; gap: clamp(4px, 2vw, 12px); }
 #table {
-  grid-template-rows: calc(var(--seat-height) + 18px) calc(var(--pile-height) + 3.5rem) var(--seat-height);
+  grid-template-rows: 44px var(--pile-height) 75px auto;
+  isolation: isolate;
 }
 #opponents {
-  --north-seat-offset: 18px;
+  --north-seat-offset: 3px;
   --side-seat-offset: calc(var(--north-seat-offset) + clamp(10px, 3vw, 18px));
 }
+#opponents { z-index: 1; pointer-events: none; }
 #opponents > .seat { block-size: var(--seat-height); translate: 0 var(--north-seat-offset); }
 #opponents:has(> .seat:nth-child(2)) {
   gap: clamp(8px, 2.5vw, 24px);
@@ -117,15 +120,15 @@ main { padding-block: 10px; }
 #opponents:has(> .seat:nth-child(2)) > .seat:last-child { translate: -6px var(--side-seat-offset); }
 .seat {
   flex: 1; min-width: 0; max-width: 8rem;
-  display: grid; grid-template: "avatar" 32px "caption" 20px "fan" 26px "move" 32px / minmax(0, 1fr);
+  display: grid; grid-template: "caption" 20px "avatar" var(--avatar-size) "fan" 24px "move" 30px / minmax(0, 1fr);
   justify-items: center; align-items: center; gap: 1px;
   text-align: center; color: #fff; font-size: .81rem;
 }
 .seat-avatar {
   grid-area: avatar; position: relative; display: grid; place-items: center;
-  inline-size: 32px; block-size: 32px; border-radius: 50%;
+  inline-size: var(--avatar-size); block-size: var(--avatar-size); border-radius: 50%;
   border: 1px solid var(--table-line); background: var(--table-panel); color: #fff;
-  font-size: .92rem; font-weight: 750; isolation: isolate;
+  font-size: 1.07rem; font-weight: 750; isolation: isolate;
 }
 .seat.current .seat-avatar { outline: 2px solid var(--table-current); outline-offset: 2px; }
 .seat.pan-loser .seat-avatar { border-color: #f2a4ab; }
@@ -134,8 +137,9 @@ main { padding-block: 10px; }
   background: var(--table-panel); color: var(--gc-theme-panel-ink, #fff);
 }
 .seat > .last-move { grid-area: move; }
+.seat :is(.edit-name, button.taken-label) { pointer-events: auto; }
 .seat > .hand-fan, #your-fan { grid-area: fan; }
-.your-seat { grid-template-areas: "move" "avatar" "caption" "fan"; grid-template-rows: 32px 32px 20px 26px; }
+.your-seat { z-index: 1; pointer-events: none; translate: 0 -46px; grid-template-areas: "move" "avatar" "caption" "fan"; grid-template-rows: 32px var(--avatar-size) 20px 26px; }
 /* Fan overlap and bottom pivot follow the Kierki table hands. */
 .hand-fan {
   --fan-width: 20px;
@@ -162,9 +166,9 @@ main { padding-block: 10px; }
   font: 750 .68rem/1.4 system-ui, sans-serif; white-space: nowrap;
 }
 .your-seat { justify-self: center; inline-size: min(100%, 8rem); }
-.center { display: grid; justify-items: center; align-content: start; gap: 6px; padding-block-start: 6px; }
+.center { display: grid; justify-items: center; align-content: start; }
 .pile-panel {
-  position: relative; display: grid; inline-size: min(100%, 385px); block-size: var(--pile-height);
+  position: relative; display: grid; inline-size: min(100%, 430px); block-size: var(--pile-height);
   border: 1px solid var(--table-line); border-radius: 8px; background: var(--table-panel); color: #fff;
 }
 /* The playing surface is the central panel beneath the pile. */
@@ -194,22 +198,23 @@ main { padding-block: 10px; }
 }
 #pile {
   border-radius: inherit;
-  display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; gap: 4px; padding: 5px 9px;
+  display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; gap: 4px; padding: 75px 9px 46px;
   border: 0; background: transparent; color: inherit; font-size: .78rem;
 }
+#table:has(#pile-preview:not([hidden])) .seat > .last-move { visibility: hidden; }
 .pile-panel:has(#pile-preview:not([hidden])) #pile-cards { visibility: hidden; }
 .pile-panel:has(#pile-preview:not([hidden])) #pile-caption { align-self: end; }
 #pile-preview {
-  position: absolute; inset: 2px 4px 22px; z-index: 1;
+  position: absolute; inset: 78px 4px 44px; z-index: 1;
   display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
   padding: 0 14px 26px 0; margin: 0; list-style: none; pointer-events: none;
 }
 #pile-preview li { flex: 0 0 21.8px; block-size: 23px; min-inline-size: 0; }
 @media (max-width: 319px) {
-  .felt { --pile-height: 147px; }
+  .felt { --pile-height: 236px; }
 }
 #pile.waiting .playing-card { opacity: .8; }
-#status { margin: 0; max-block-size: 2.75rem; overflow: auto; padding: 4px 9px; background: var(--gc-theme-panel, var(--table-panel)); color: #fff; border-radius: 8px; font-size: .86rem; text-align: center; }
+#status { justify-self: center; margin: 0; max-block-size: 2.75rem; overflow: auto; padding: 4px 9px; background: var(--gc-theme-panel, var(--table-panel)); color: #fff; border-radius: 8px; font-size: .86rem; text-align: center; }
 .controls { padding-block-start: 8px; overflow-anchor: none; }
 .last-move { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; min-block-size: 23px; font-size: .72rem; }
 #table .last-move { align-content: center; align-self: stretch; inline-size: 100%; min-inline-size: 0; }
@@ -310,7 +315,7 @@ main { padding-block: 10px; }
 #move-choices {
   display: grid;
   position: absolute;
-  top: 4px;
+  top: calc(50% - 44px);
   left: calc(50% + var(--pile-half-width, 18px) + 6px);
   z-index: 2;
   inline-size: min(78px, calc(50% - var(--pile-half-width, 18px) - 10px));

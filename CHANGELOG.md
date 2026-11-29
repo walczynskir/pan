@@ -1,3 +1,7 @@
+# 0.9.3
+
+- Większe awatary na rancie stołu, z imionami na zewnątrz i ostatnimi ruchami na suknie.
+
 # 0.9.2
 
 - Okrągłe awatary przy stole z licznikiem kart i oznaczeniem miejsca po zakończeniu gry.
