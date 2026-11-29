@@ -2,8 +2,8 @@
 
 Każda gra oraz katalog Games Chest mają własną numerację `MAJOR.MINOR.PATCH` i tę samą procedurę. Każdy pakiet zmian publikowany użytkownikom dostaje nowy numer. Robocze commity mogą składać się na jedno wydanie.
 
-- **PATCH** dla poprawek, zmian wyglądu, tłumaczeń i poprawek dostępności.
-- **MINOR** dla nowych funkcji zgodnych z dotychczasowymi zapisami i ustawieniami.
+- **PATCH** (trzeci człon) wyłącznie dla poprawek istniejącej funkcjonalności, także poprawek wyglądu, tłumaczeń i dostępności.
+- **MINOR** (drugi człon) dla każdej nowej funkcji zgodnej z dotychczasowymi zapisami i ustawieniami, także drobnej. Po podniesieniu drugiego członu ustaw trzeci na 0.
 - **MAJOR** dla zmian niekompatybilnych. Wersję formatu zapisów gry prowadź osobno.
 
 1. Pobierz aktualny `main` źródeł i osobnego GitHub Pages, jeśli istnieje. Porównaj je z kopią roboczą. Zachowaj nowsze zmiany, domenę, ustawienia dostępu i konfigurację Umami wraz z tagiem gry.

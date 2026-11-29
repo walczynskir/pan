@@ -1,3 +1,7 @@
+# 1.0.0
+
+- Pierwsze stabilne wydanie Pana. Uzupełniono instrukcję we wszystkich dziesięciu językach o warianty, dobieranie, limit ruchów i edycję graczy.
+
 # 0.10.1
 
 - Ujednolicono zestaw gotowych awatarów z pozostałymi grami.

@@ -68,5 +68,20 @@
     "it": "Barbu",
     "uk": "Кєркі",
     "icon": "kierki-icon.png"
+  },
+  {
+    "id": "pan",
+    "url": "https://pan.games-chest.com/",
+    "pl": "Pan",
+    "en": "Pan — Polish Card Game",
+    "es": "Pan — Juego de cartas polaco",
+    "de": "Pan — Polnisches Kartenspiel",
+    "fr": "Pan — Jeu de cartes polonais",
+    "it": "Pan — Gioco di carte polacco",
+    "uk": "Пан — польська карткова гра",
+    "ar": "بان — لعبة ورق بولندية",
+    "hi": "पान — पोलिश ताश का खेल",
+    "zh-Hans": "潘 — 波兰纸牌游戏",
+    "icon": "pan-icon.png"
   }
 ]
