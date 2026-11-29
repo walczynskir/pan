@@ -497,3 +497,10 @@ dialog::backdrop { background: #101e1bb0; }
 [data-emblem="★"] { --emblem-bg: #75562b; }
 #table .pan-loser .avatar-emblem { background: transparent; }
 :root[data-theme="contrast"] :is(#avatar-presets button, .avatar-emblem) { background: #111; color: #fff; }
+
+#avatar-preview.cropping { inline-size: 132px; block-size: 132px; cursor: grab; touch-action: none; }
+#avatar-preview canvas { inline-size: 100%; block-size: 100%; }
+#avatar-crop-controls label { display: grid; grid-template-columns: minmax(5rem, auto) 1fr; gap: 8px; align-items: center; }
+#avatar-presets button:has(img) { padding: 3px; inline-size: 44px; }
+#avatar-presets .avatar-portrait { display: block; inline-size: 36px; block-size: 36px; object-fit: contain; }
+.edit-avatar .avatar-portrait, #avatar-preview .avatar-portrait { object-fit: contain; padding: 3px; }

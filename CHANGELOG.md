@@ -1,3 +1,7 @@
+# 0.9.7
+
+- Kadrowanie zdjęcia awatara przez przeciąganie i suwaki oraz sześć ilustrowanych awatarów Fluent Emoji.
+
 # 0.9.6
 
 - Edycja awatara każdego gracza, sześć gotowych emblematów i niezależna obsługa kliknięcia awatara nad stołem.

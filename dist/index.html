@@ -16,11 +16,11 @@
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css?v=0.9.0">
 <link rel="stylesheet" href="shared-victory.css"><link rel="stylesheet" href="card-backs.css">
 <link rel="stylesheet" href="games-chest-menu.css"><link rel="stylesheet" href="progress-bar.css">
-<link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="pan.css?v=0.9.6"><link rel="stylesheet" href="theme-gallery.css"><script defer src="shared-victory.js"></script><script defer src="shared-footer.js"></script>
+<link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="pan.css?v=0.9.7"><link rel="stylesheet" href="theme-gallery.css"><script defer src="shared-victory.js"></script><script defer src="shared-footer.js"></script>
 <script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
 <script defer src="preferences-strings.js"></script>
 <script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
-<script defer src="games-chest-menu.js" data-game="pan"></script><script type="module" src="app.js?v=0.9.6"></script>
+<script defer src="games-chest-menu.js" data-game="pan"></script><script type="module" src="app.js?v=0.9.7"></script>
 <link rel="stylesheet" href="shared-theme-components.css?v=0.9.0">
 </head><body>
 <header class="masthead gc-theme-header"><h1><img src="logo.svg?v=0.9.1" alt="" width="38" height="38"> Pan</h1>
@@ -103,6 +103,11 @@
     <div id="avatar-presets" role="group" data-label="Gotowe awatary"></div>
     <label for="avatar-file" data-t="Wybierz zdjęcie"></label>
     <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp" autofocus>
+    <div id="avatar-crop-controls" hidden>
+      <label><span data-t="Powiększenie"></span><input id="avatar-zoom" type="range" min="100" max="250" value="100"></label>
+      <label><span data-t="Poziomo"></span><input id="avatar-x" type="range" min="0" max="100" value="50"></label>
+      <label><span data-t="Pionowo"></span><input id="avatar-y" type="range" min="0" max="100" value="50"></label>
+    </div>
     <p id="avatar-error" role="status"></p>
     <button type="button" id="avatar-reset" data-t="Przywróć inicjał"></button>
     <button class="primary" type="submit" data-t="Zapisz"></button>
@@ -195,7 +200,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.9.6</span>
+    <span id="footer-version" translate="no">v0.9.7</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

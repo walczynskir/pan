@@ -1,6 +1,15 @@
 import { languages, translate } from './locale.js';
 
 const rows = {
+  'Powiększenie': ['Zoom','Zoom','Zoom','Zoom','Zoom','Масштаб','التكبير','ज़ूम','缩放'],
+  'Poziomo': ['Horizontal','Horizontal','Horizontal','Horizontal','Orizzontale','Горизонтально','أفقيًا','क्षैतिज','水平'],
+  'Pionowo': ['Vertical','Vertikal','Vertical','Vertical','Verticale','Вертикально','عموديًا','लंबवत','垂直'],
+  'Smok': ['Dragon','Drache','Dragón','Dragon','Drago','Дракон','تنين','ड्रैगन','龙'],
+  'Ninja': ['Ninja','Ninja','Ninja','Ninja','Ninja','Ніндзя','نينجا','निंजा','忍者'],
+  'Detektyw': ['Detective','Detektiv','Detective','Détective','Detective','Детектив','محقق','जासूस','侦探'],
+  'Astronauta': ['Astronaut','Astronaut','Astronauta','Astronaute','Astronauta','Астронавт','رائد فضاء','अंतरिक्ष यात्री','宇航员'],
+  'Artysta': ['Artist','Künstler','Artista','Artiste','Artista','Художник','فنان','कलाकार','艺术家'],
+  'Robot': ['Robot','Roboter','Robot','Robot','Robot','Робот','روبوت','रोबोट','机器人'],
   'Zmień awatar': ['Change avatar','Avatar ändern','Cambiar avatar','Changer d’avatar','Cambia avatar','Змінити аватар','غيّر صورتك الرمزية','अवतार बदलें','更改头像'],
   'Gotowe awatary': ['Preset avatars','Avatar-Auswahl','Avatares disponibles','Avatars proposés','Avatar disponibili','Готові аватари','صور رمزية جاهزة','उपलब्ध अवतार','预设头像'],
   'Wybierz zdjęcie': ['Choose a photo','Foto auswählen','Elegir foto','Choisir une photo','Scegli una foto','Вибрати фото','اختر صورة','फ़ोटो चुनें','选择照片'],
