@@ -1,3 +1,7 @@
+# 0.9.5
+
+- Większe awatary i możliwość użycia własnego zdjęcia zapisanego na urządzeniu.
+
 # 0.9.4
 
 - Wyraźniejsze oznaczenie przegranego przy awatarze i w podsumowaniu.
