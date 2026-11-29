@@ -1,3 +1,7 @@
+# 0.10.0
+
+- Wspólny edytor imienia i awatara przy stole, wraz z kadrowaniem i ilustracjami.
+
 # 0.9.9
 
 - Podgląd kart po przytrzymaniu pozostaje wyśrodkowany w miejscu stosu.
