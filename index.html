@@ -20,7 +20,7 @@
 <script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
 <script defer src="preferences-strings.js"></script>
 <script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
-<script defer src="games-chest-menu.js" data-game="pan"></script><script type="module" src="app.js?v=0.10.1"></script>
+<script defer src="games-chest-menu.js?v=pan-1" data-game="pan"></script><script type="module" src="app.js?v=1.0.0"></script>
 <link rel="stylesheet" href="shared-theme-components.css?v=0.9.0">
 <link rel="stylesheet" href="shared-player-editor.css?v=1">
 </head><body>
@@ -98,7 +98,11 @@
 <div id="variant-fields" class="setup"><label><span data-t="Liczba graczy"></span><select id="players"><option>2</option><option>3</option><option>4</option></select></label><label><span data-t="Talia"></span><select id="deck"><option value="9">9 – A</option><option value="7">7 – A</option></select></label></div>
 <p id="new-warning" data-t="Rozpoczęcie nowej gry przerywa bieżącą rozgrywkę." hidden></p><button type="submit" class="primary" data-t="Rozpocznij"></button></form></dialog>
 <dialog id="help" aria-labelledby="help-title"><form method="dialog"><div class="dialog-heading"><h2 id="help-title" data-t="Jak grać"></h2><button data-label="Zamknij" autofocus>×</button></div></form>
-<p data-t="Zasady Pana"></p><p data-t="Trójka otwarcia"></p><p data-t="Zasady dobierania"></p><p data-t="Zasady zakończenia Pana"></p><p data-t="Sterowanie Panem"></p><p id="pile-hint" data-t="Przytrzymaj stos, aby przejrzeć karty."></p><p data-save-help></p></dialog>
+<p data-t="Warianty Pana"></p>
+<p data-t="Zasady Pana"></p><p data-t="Trójka otwarcia"></p><p data-t="Zasady dobierania"></p><p data-t="Zasady zakończenia Pana"></p><p data-t="Sterowanie Panem"></p><p id="pile-hint" data-t="Przytrzymaj stos, aby przejrzeć karty."></p>
+<p data-t="Opis limitu Pana"></p>
+<p data-t="Edytowanie graczy w Panie"></p>
+<p data-save-help></p></dialog>
 <dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
   <div class="settings-shell">
     <header class="settings-header">
@@ -176,7 +180,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.10.1</span>
+    <span id="footer-version" translate="no">v1.0.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

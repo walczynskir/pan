@@ -1,7 +1,7 @@
 import { createAvatarEditor } from './shared-player-editor.js?v=2';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=0.9.8';
+import { text } from './pan-copy.js?v=1.0.0';
 import { bindSettingsDialog } from './shared-settings.js';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=0.1.14';
 
