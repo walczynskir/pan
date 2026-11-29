@@ -1,3 +1,7 @@
+# 0.9.4
+
+- Wyraźniejsze oznaczenie przegranego przy awatarze i w podsumowaniu.
+
 # 0.9.3
 
 - Większe awatary na rancie stołu, z imionami na zewnątrz i ostatnimi ruchami na suknie.
