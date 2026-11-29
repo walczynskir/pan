@@ -1,6 +1,6 @@
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=0.9.0';
+import { text } from './pan-copy.js?v=0.9.5';
 import { bindSettingsDialog } from './shared-settings.js';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=0.1.14';
 
@@ -11,6 +11,10 @@ const read = (key, fallback) => {
 };
 const boardKey = 'games-chest-pan.board.v1';
 const profileKey = 'games-chest-pan.profile.v1';
+const avatarKey = 'games-chest-pan.avatar.v1';
+let avatarPhoto = read(avatarKey, '');
+let draftPhoto = '';
+let photoRequest = 0;
 const playerCounts = [2, 3, 4];
 const lowestRanks = [7, 9];
 const paces = {
@@ -214,10 +218,40 @@ function handFan(hand, player) {
   return fan;
 }
 
-function renderAvatar(node, player, length) {
-  const initial = document.createElement('span');
+function avatarFace(player, photo) {
+  const initial = document.createElement(photo ? 'img' : 'span');
   initial.setAttribute('aria-hidden', 'true');
-  initial.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(prefs.language) ?? '';
+  if (photo) {
+    initial.src = photo;
+    initial.alt = '';
+  } else initial.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(prefs.language) ?? '';
+  return initial;
+}
+
+function renderAvatarPreview() {
+  $('avatar-preview').replaceChildren(avatarFace(0, draftPhoto));
+  $('avatar-reset').disabled = !draftPhoto;
+}
+
+function renderAvatar(node, player, length) {
+  const initial = avatarFace(player, player === 0 ? avatarPhoto : '');
+  if (player === 0) {
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.id = 'edit-avatar';
+    edit.setAttribute('aria-label', t('Twój awatar'));
+    edit.setAttribute('aria-haspopup', 'dialog');
+    edit.setAttribute('aria-controls', 'avatar-dialog');
+    edit.append(initial);
+    edit.onclick = () => {
+      draftPhoto = avatarPhoto;
+      $('avatar-file').value = '';
+      $('avatar-error').textContent = '';
+      renderAvatarPreview();
+      openDialog('avatar-dialog');
+    };
+    node.replaceChildren(edit);
+  } else node.replaceChildren(initial);
   const badge = document.createElement('span');
   badge.className = 'card-count';
   badge.setAttribute('role', 'img');
@@ -229,7 +263,7 @@ function renderAvatar(node, player, length) {
   badge.setAttribute('aria-label', label);
   badge.title = label;
   if (loser) badge.classList.add('pan-loser-label');
-  node.replaceChildren(initial, badge);
+  node.append(badge);
 }
 
 function configureNameButton(button, player) {
@@ -709,6 +743,59 @@ window.addEventListener('blur', () => finishPilePress(false));
 
 $('help-button').onclick = () => openDialog('help');
 $('settings-button').onclick = () => openDialog('settings');
+$('avatar-file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const request = ++photoRequest;
+  const submit = $('avatar-form').querySelector('[type=submit]');
+  submit.disabled = true;
+  const url = URL.createObjectURL(file);
+  try {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024) throw new Error();
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    if (request !== photoRequest) return;
+    const size = Math.min(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 192;
+    canvas.getContext('2d').drawImage(image, (image.naturalWidth - size) / 2, (image.naturalHeight - size) / 2,
+      size, size, 0, 0, 192, 192);
+    draftPhoto = canvas.toDataURL('image/webp', .82);
+    $('avatar-error').textContent = '';
+    renderAvatarPreview();
+  } catch {
+    if (request === photoRequest) $('avatar-error').textContent = t('Nie udało się wczytać zdjęcia.');
+  } finally {
+    URL.revokeObjectURL(url);
+    if (request === photoRequest) submit.disabled = false;
+  }
+};
+$('avatar-reset').onclick = () => {
+  photoRequest++;
+  $('avatar-form').querySelector('[type=submit]').disabled = false;
+  draftPhoto = '';
+  $('avatar-file').value = '';
+  $('avatar-error').textContent = '';
+  renderAvatarPreview();
+};
+$('avatar-form').onsubmit = event => {
+  event.preventDefault();
+  try {
+    if (draftPhoto) localStorage.setItem(avatarKey, JSON.stringify(draftPhoto));
+    else localStorage.removeItem(avatarKey);
+    avatarPhoto = draftPhoto;
+    $('avatar-dialog').close();
+    render();
+  } catch { $('avatar-error').textContent = t('Nie udało się zapisać partii.'); }
+};
+$('avatar-dialog').addEventListener('close', () => {
+  photoRequest++;
+  $('avatar-form').querySelector('[type=submit]').disabled = false;
+  $('edit-avatar')?.focus({ preventScroll: true });
+  scheduleComputer();
+});
+
 $('name-form').onsubmit = event => {
   event.preventDefault();
   const names = prefs.names.slice();

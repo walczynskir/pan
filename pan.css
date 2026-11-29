@@ -62,8 +62,8 @@ main { padding-block: 10px; }
 @media (max-width: 410px) { .masthead { grid-template-columns: minmax(0,1fr) auto; } #contrast { font-size: .8rem; padding-inline: .4rem; max-inline-size: 126px; overflow-wrap: anywhere; } }
 .game { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 8px; }
 .felt {
-  --seat-height: 122px;
-  --avatar-size: 40px;
+  --seat-height: 128px;
+  --avatar-size: 46px;
   --pile-height: 218px;
   position: relative; padding: 8px; display: grid;
   grid-template-rows: var(--seat-height) calc(var(--pile-height) + 3.5rem) var(--seat-height);
@@ -92,11 +92,11 @@ main { padding-block: 10px; }
 }
 #opponents { display: flex; justify-content: center; gap: clamp(4px, 2vw, 12px); }
 #table {
-  grid-template-rows: 44px var(--pile-height) 75px auto;
+  grid-template-rows: 44px var(--pile-height) 81px auto;
   isolation: isolate;
 }
 #opponents {
-  --north-seat-offset: 3px;
+  --north-seat-offset: 0px;
   --side-seat-offset: calc(var(--north-seat-offset) + clamp(10px, 3vw, 18px));
 }
 #opponents { z-index: 1; pointer-events: none; }
@@ -464,3 +464,18 @@ dialog::backdrop { background: #101e1bb0; }
 @keyframes pan-result-pulse {
   50% { transform: scale(1.12); box-shadow: 0 0 0 4px #f2a4ab50; }
 }
+
+
+#edit-avatar {
+  display: grid; place-items: center; min-block-size: 0; inline-size: 100%; block-size: 100%;
+  padding: 0; border: 0; border-radius: 50%; background: transparent;
+  color: inherit; font: inherit; pointer-events: auto; overflow: hidden;
+}
+#edit-avatar img, #avatar-preview img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+#avatar-preview {
+  margin: 0 auto 12px; display: grid; place-items: center; overflow: hidden;
+  inline-size: 88px; block-size: 88px; border-radius: 50%;
+  background: var(--table-panel); color: #fff; font-size: 2rem; font-weight: 750;
+}
+#avatar-file { display: block; max-inline-size: 100%; margin-block: 6px 12px; }
+#avatar-error:empty { display: none; }
