@@ -131,6 +131,14 @@ main { padding-block: 10px; }
   font-size: 1.07rem; font-weight: 750; isolation: isolate;
 }
 .seat.current .seat-avatar { outline: 2px solid var(--table-current); outline-offset: 2px; }
+#table .seat.finished:not(.pan-loser) .seat-avatar {
+  background: var(--table-finished);
+  outline: 2px dashed var(--table-line);
+  outline-offset: 2px;
+}
+.seat.finished:not(.pan-loser) .player-avatar-button > :not(.player-avatar-pencil) {
+  opacity: .55;
+}
 #table .seat.pan-loser .seat-avatar {
   background: #781c32; color: #fff;
   border: 2px solid #ffb2be;

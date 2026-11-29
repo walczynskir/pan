@@ -1,3 +1,7 @@
+# 1.0.1
+
+- Przywrócono wizualne oznaczenie graczy, którzy pozbyli się wszystkich kart.
+
 # 1.0.0
 
 - Pierwsze stabilne wydanie Pana. Uzupełniono instrukcję we wszystkich dziesięciu językach o warianty, dobieranie, limit ruchów i edycję graczy.
