@@ -474,6 +474,13 @@ function renderPlayableHand(cards, plays, turn) {
   }));
 }
 
+function renderResultPlayer(row, player, label) {
+  const caption = document.createElement('span');
+  caption.textContent = label;
+  row.replaceChildren(caption);
+  if (player != null) row.prepend(avatarEditor.thumbnail(player));
+}
+
 function renderMatchResult() {
   const finished = isFinished(game);
   $('match-result').hidden = !finished;
@@ -481,11 +488,12 @@ function renderMatchResult() {
   const order = completionOrder(game);
   const winner = game.winner ?? order[0];
   const place = game.loser === 0 ? game.hands.length : game.winner === 0 ? 1 : order.indexOf(0) + 1;
-  $('match-result-winner').textContent = winner == null ? t('Bez rozstrzygnięcia') :
-    winner === 0 ? t('Wygrywasz!') : t('Wygrywa') + ' · ' + playerName(winner);
+  renderResultPlayer($('match-result-winner'), winner, winner == null ? t('Bez rozstrzygnięcia') :
+    winner === 0 ? t('Wygrywasz!') : t('Wygrywa') + ' · ' + playerName(winner));
   $('match-result-player').textContent = place ? t('Twoje miejsce') + ' · ' + place : t('Twoje miejsce') + ' · ' + t('Bez rozstrzygnięcia');
   $('match-result-pan').hidden = game.loser == null;
-  $('match-result-pan').textContent = game.loser == null ? '' : t('Pan: {player}').replace('{player}', playerName(game.loser));
+  renderResultPlayer($('match-result-pan'), game.loser,
+    game.loser == null ? '' : t('Pan: {player}').replace('{player}', playerName(game.loser)));
   const limitNote = $('match-result-limit');
   limitNote.hidden = !game.endReason;
   limitNote.textContent = t(game.endReason === 'move-limit-draw' ? 'Remis między pozostałymi graczami' :
