@@ -448,13 +448,25 @@ dialog::backdrop { background: #101e1bb0; }
 #match-result h3 { margin: 0 0 4px; font-size: 1rem; }
 #match-result p { margin: 0; }
 #match-result-winner, .pan-result { font-weight: 700; }
+#match-result-winner, #match-result .pan-result:not([hidden]) {
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+#match-result-winner { display: flex; }
+#match-result .player-avatar-thumbnail {
+  inline-size: 26px;
+  block-size: 26px;
+  border: 1px solid currentColor;
+  font-size: .75rem;
+}
 .card-count.pan-loser-label {
   inset-inline-start: 50%; inset-block-end: -7px; translate: -50% 0;
   padding-inline: 7px; text-transform: uppercase; letter-spacing: .06em;
   background: #a61f3d; color: #fff; border: 1px solid #ffd2d9;
 }
 #match-result .pan-result:not([hidden]) {
-  display: inline-block; margin-block: 4px; padding: 3px 9px;
+  display: inline-flex; max-inline-size: 100%; margin-block: 4px; padding: 3px 9px;
   border-radius: 6px; background: #a61f3d; color: #fff;
 }
 :root[data-theme="contrast"] #table .seat.pan-loser .seat-avatar {

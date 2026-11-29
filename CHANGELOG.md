@@ -1,3 +1,7 @@
+# 1.1.0
+
+- Dodano awatary zwycięzcy i Pana w podsumowaniu partii.
+
 # 1.0.1
 
 - Przywrócono wizualne oznaczenie graczy, którzy pozbyli się wszystkich kart.
