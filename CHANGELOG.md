@@ -1,3 +1,7 @@
+# 1.1.1
+
+- Okno edycji gracza ustawia fokus na awatarze, a pole imienia pokazuje poniżej wyboru zdjęcia.
+
 # 1.1.0
 
 - Dodano awatary zwycięzcy i Pana w podsumowaniu partii.
