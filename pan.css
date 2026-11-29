@@ -207,13 +207,13 @@ main { padding-block: 10px; }
 }
 #table:has(#pile-preview:not([hidden])) .seat > .last-move { visibility: hidden; }
 .pile-panel:has(#pile-preview:not([hidden])) #pile-cards { visibility: hidden; }
-.pile-panel:has(#pile-preview:not([hidden])) #pile-caption { align-self: end; }
 #pile-preview {
-  position: absolute; inset: 78px 4px 44px; z-index: 1;
+  position: absolute; inset-inline: 4px; top: var(--pile-preview-center);
+  translate: 0 -50%; z-index: 1;
   display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
   padding: 0 14px 26px 0; margin: 0; list-style: none; pointer-events: none;
 }
-#pile-preview li { flex: 0 0 21.8px; block-size: 23px; min-inline-size: 0; }
+#pile-preview li { display: grid; align-items: start; flex: 0 0 21.8px; block-size: 23px; min-inline-size: 0; }
 @media (max-width: 319px) {
   .felt { --pile-height: 236px; }
 }
