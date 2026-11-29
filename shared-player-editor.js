@@ -26,8 +26,6 @@ const portraits = {
 const editorMarkup = `<dialog id="avatar-dialog" aria-labelledby="avatar-title">
   <form id="avatar-form">
     <div class="dialog-heading"><h2 id="avatar-title"></h2><button type="button" id="avatar-close" data-avatar-label="Zamknij">×</button></div>
-    <label for="player-name-input" data-avatar-copy="Imię gracza"></label>
-    <input id="player-name-input" type="text" dir="auto" autocomplete="off" autofocus>
     <div class="avatar-preview-wrap">
       <div id="avatar-preview" aria-hidden="true"></div>
       <button type="button" id="avatar-reset">
@@ -45,6 +43,8 @@ const editorMarkup = `<dialog id="avatar-dialog" aria-labelledby="avatar-title">
       <label><span data-avatar-copy="Pionowo"></span><input id="avatar-y" type="range" min="0" max="100" value="50"></label>
     </div>
     <p id="avatar-error" role="status"></p>
+    <label for="player-name-input" data-avatar-copy="Imię gracza"></label>
+    <input id="player-name-input" type="text" dir="auto" autocomplete="off">
     <div class="actions">
       <button type="button" id="avatar-cancel" data-avatar-copy="Anuluj"></button>
       <button class="primary" type="submit" data-avatar-copy="Zapisz"></button>
@@ -235,6 +235,10 @@ export function createAvatarEditor({
     $('avatar-reset').setAttribute('aria-label', t('Przywróć inicjał'));
     $('avatar-reset').title = t('Przywróć inicjał');
     resetDraft(photos[player] ?? '');
+    const presets = $('avatar-presets');
+    presets.querySelector('[autofocus]')?.removeAttribute('autofocus');
+    const initialChoice = presets.querySelector('[aria-pressed="true"]') ?? presets.firstElementChild;
+    initialChoice.setAttribute('autofocus', '');
     onOpen?.();
     dialog.showModal();
   }

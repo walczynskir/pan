@@ -1,4 +1,4 @@
-import { createAvatarEditor } from './shared-player-editor.js?v=2';
+import { createAvatarEditor } from './shared-player-editor.js?v=3';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.0.0';
