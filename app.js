@@ -1,6 +1,6 @@
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=0.9.6';
+import { text } from './pan-copy.js?v=0.9.7';
 import { bindSettingsDialog } from './shared-settings.js';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=0.1.14';
 
@@ -15,6 +15,12 @@ const avatarKey = 'games-chest-pan.avatar.v1';
 const installedAvatars = read(avatarKey, '');
 let avatars = Array.isArray(installedAvatars) ? installedAvatars : [installedAvatars];
 const avatarPresets = ['♠', '♥', '♦', '♣', '♛', '★'];
+const avatarPortraits = {
+  dragon: 'Smok', ninja: 'Ninja', detective: 'Detektyw',
+  astronaut: 'Astronauta', artist: 'Artysta', robot: 'Robot'
+};
+let cropImage;
+let cropDrag;
 let avatarPlayer = 0;
 let draftPhoto = '';
 let photoRequest = 0;
@@ -223,10 +229,15 @@ function handFan(hand, player) {
 
 function avatarFace(player, choice) {
   const photo = choice?.startsWith('data:image/');
-  const face = document.createElement(photo ? 'img' : 'span');
+  const portrait = Object.hasOwn(avatarPortraits, choice);
+  const face = document.createElement(photo || portrait ? 'img' : 'span');
   face.setAttribute('aria-hidden', 'true');
   if (photo) {
     face.src = choice;
+    face.alt = '';
+  } else if (portrait) {
+    face.src = 'avatars/' + choice + '.png';
+    face.className = 'avatar-portrait';
     face.alt = '';
   } else if (avatarPresets.includes(choice)) {
     face.className = 'avatar-emblem';
@@ -237,15 +248,26 @@ function avatarFace(player, choice) {
 }
 
 function renderAvatarPreview() {
-  $('avatar-preview').replaceChildren(avatarFace(avatarPlayer, draftPhoto));
-  $('avatar-reset').disabled = !draftPhoto;
+  $('avatar-crop-controls').hidden = !cropImage;
+  $('avatar-preview').classList.toggle('cropping', Boolean(cropImage));
+  if (cropImage) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 192;
+    $('avatar-preview').replaceChildren(canvas);
+    drawAvatarCrop();
+  } else $('avatar-preview').replaceChildren(avatarFace(avatarPlayer, draftPhoto));
+  $('avatar-reset').disabled = !draftPhoto && !cropImage;
   for (const button of $('avatar-presets').children) {
+    if (Object.hasOwn(avatarPortraits, button.dataset.emblem)) {
+      button.setAttribute('aria-label', t(avatarPortraits[button.dataset.emblem]));
+    }
     button.setAttribute('aria-pressed', String(button.dataset.emblem === draftPhoto));
   }
 }
 
 function chooseAvatarPreset(choice) {
   photoRequest++;
+  cropImage = cropDrag = null;
   $('avatar-form').querySelector('[type=submit]').disabled = false;
   draftPhoto = choice;
   $('avatar-file').value = '';
@@ -761,6 +783,38 @@ window.addEventListener('blur', () => finishPilePress(false));
 
 $('help-button').onclick = () => openDialog('help');
 $('settings-button').onclick = () => openDialog('settings');
+function avatarCropGeometry() {
+  const { naturalWidth: width, naturalHeight: height } = cropImage;
+  const size = Math.min(width, height) * 100 / $('avatar-zoom').valueAsNumber;
+  return { size, horizontal: width - size, vertical: height - size };
+}
+
+function drawAvatarCrop() {
+  const canvas = $('avatar-preview').firstElementChild;
+  const { size, horizontal, vertical } = avatarCropGeometry();
+  canvas.getContext('2d').drawImage(cropImage,
+    horizontal * $('avatar-x').valueAsNumber / 100, vertical * $('avatar-y').valueAsNumber / 100,
+    size, size, 0, 0, canvas.width, canvas.height);
+}
+
+for (const id of ['avatar-zoom', 'avatar-x', 'avatar-y']) $(id).oninput = drawAvatarCrop;
+const cropPreview = $('avatar-preview');
+cropPreview.onpointerdown = event => {
+  if (!cropImage || !event.isPrimary || event.button !== 0) return;
+  cropDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  cropPreview.setPointerCapture(event.pointerId);
+};
+cropPreview.onpointermove = event => {
+  if (cropDrag?.id !== event.pointerId) return;
+  const { size, horizontal, vertical } = avatarCropGeometry();
+  const scale = size / cropPreview.clientWidth;
+  if (horizontal) $('avatar-x').valueAsNumber -= (event.clientX - cropDrag.x) * scale * 100 / horizontal;
+  if (vertical) $('avatar-y').valueAsNumber -= (event.clientY - cropDrag.y) * scale * 100 / vertical;
+  cropDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  drawAvatarCrop();
+};
+cropPreview.onlostpointercapture = () => { cropDrag = null; };
+
 $('avatar-file').onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
@@ -774,12 +828,10 @@ $('avatar-file').onchange = async event => {
     image.src = url;
     await image.decode();
     if (request !== photoRequest) return;
-    const size = Math.min(image.naturalWidth, image.naturalHeight);
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 192;
-    canvas.getContext('2d').drawImage(image, (image.naturalWidth - size) / 2, (image.naturalHeight - size) / 2,
-      size, size, 0, 0, 192, 192);
-    draftPhoto = canvas.toDataURL('image/webp', .82);
+    cropImage = image;
+    draftPhoto = '';
+    $('avatar-zoom').value = 100;
+    $('avatar-x').value = $('avatar-y').value = 50;
     $('avatar-error').textContent = '';
     renderAvatarPreview();
   } catch {
@@ -789,11 +841,14 @@ $('avatar-file').onchange = async event => {
     if (request === photoRequest) submit.disabled = false;
   }
 };
-$('avatar-presets').replaceChildren(...avatarPresets.map(emblem => {
+$('avatar-presets').replaceChildren(...[...Object.keys(avatarPortraits), ...avatarPresets].map(emblem => {
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.emblem = emblem;
-  button.textContent = emblem;
+  if (Object.hasOwn(avatarPortraits, emblem)) {
+    button.append(avatarFace(0, emblem));
+    button.setAttribute('aria-label', t(avatarPortraits[emblem]));
+  } else button.textContent = emblem;
   button.onclick = () => chooseAvatarPreset(emblem);
   return button;
 }));
@@ -801,6 +856,7 @@ $('avatar-reset').onclick = () => chooseAvatarPreset('');
 $('avatar-form').onsubmit = event => {
   event.preventDefault();
   try {
+    if (cropImage) draftPhoto = cropPreview.firstElementChild.toDataURL('image/webp', .82);
     const next = Array.from({ length: 4 }, (_, index) => index === avatarPlayer ? draftPhoto : (avatars[index] ?? ''));
     localStorage.setItem(avatarKey, JSON.stringify(next));
     avatars = next;
@@ -810,6 +866,7 @@ $('avatar-form').onsubmit = event => {
 };
 $('avatar-dialog').addEventListener('close', () => {
   photoRequest++;
+  cropImage = cropDrag = null;
   $('avatar-form').querySelector('[type=submit]').disabled = false;
   $('edit-avatar-' + avatarPlayer)?.focus({ preventScroll: true });
   scheduleComputer();
