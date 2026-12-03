@@ -1,3 +1,7 @@
+# 1.2.0
+
+- Dodano kafelek Tysiąca w menu „Inne gry”. Menu korzysta ze wspólnej listy wydanych gier.
+
 # 1.1.1
 
 - Okno edycji gracza ustawia fokus na awatarze, a pole imienia pokazuje poniżej wyboru zdjęcia.
