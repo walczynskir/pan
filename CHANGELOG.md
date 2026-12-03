@@ -1,3 +1,7 @@
+# 1.3.2
+
+- Dołączono liczenie wizyt w Umami Games Chest pod tagiem `pan`.
+
 # 1.3.1
 
 - Zmniejszono odstępy w menu „Inne gry” na bardzo niskim ekranie poziomym.
