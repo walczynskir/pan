@@ -1,3 +1,7 @@
+# 1.3.0
+
+- Menu „Inne gry” pobiera aktualną listę z katalogu Games Chest, zachowuje ostatnią kopię offline i mieści więcej kolumn w poziomie.
+
 # 1.2.0
 
 - Dodano kafelek Tysiąca w menu „Inne gry”. Menu korzysta ze wspólnej listy wydanych gier.
