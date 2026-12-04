@@ -426,7 +426,7 @@ function render() {
   $('export').textContent = copy()[1];
   $('import').textContent = copy()[2];
   renderProgress();
-  window.GameVictory?.(isFinished(game) && humanWon(), t('Wygrywasz!'), $('table'));
+  window.GameVictory?.(isFinished(game) && humanWon(), t('Wygrywasz!'), $('pile'));
   scheduleComputer();
 }
 
