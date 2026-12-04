@@ -1,3 +1,7 @@
+# 1.3.5
+
+- Duży panel wokół rozgrywki, tła motywów obrazkowych i kolory stołu korzystają ze wspólnego wzorca Games Chest.
+
 # 1.3.4
 
 - Ramki i typografia liczników kart przy graczach odpowiadają licznikom w Kierkach.
