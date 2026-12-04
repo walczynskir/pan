@@ -502,6 +502,8 @@ function renderMatchResult() {
       'Osiągnięto limit ruchów. Przyznane miejsca zostają.');
 }
 
+document.addEventListener('gc-welcome-open', () => clearTimeout(timer));
+document.addEventListener('gc-welcome-close', scheduleComputer);
 function scheduleComputer() {
   clearTimeout(timer);
   if (!moveChoice && !pilePress && $('pile-preview').hidden && !document.querySelector('dialog[open]') && !isFinished(game) && game.turn !== 0) {
