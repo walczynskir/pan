@@ -1,4 +1,4 @@
-import { applyTheme, themes } from './themes.js?v=0.1.14';
+import { applyTheme, themes } from './themes.js?v=1.3.5';
 
 const theme = new URLSearchParams(location.search).get('theme');
 applyTheme(document.documentElement, Object.hasOwn(themes, theme) ? theme : 'sage');
@@ -24,10 +24,10 @@ function seat() {
   return player;
 }
 
-const table = element('main', 'felt gc-theme-table');
+const table = element('main', 'felt gc-theme-table gc-theme-scene-table');
 const opponents = element('div', 'preview-opponents');
 opponents.append(seat(), seat(), seat());
-const pile = element('div', 'pile-panel gc-theme-panel');
+const pile = element('div', 'pile-panel gc-theme-panel gc-theme-felt');
 pile.append(element('span', 'playing-card table-card red', 'Q♥'));
 const hand = element('div', 'preview-hand');
 hand.append(...['9♣', '10♦', 'J♠', 'K♣', 'A♥'].map(card =>

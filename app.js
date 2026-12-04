@@ -3,7 +3,7 @@ import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLi
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.0.0';
 import { bindSettingsDialog } from './shared-settings.js';
-import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=0.1.14';
+import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.3.5';
 
 const $ = id => document.getElementById(id);
 const read = (key, fallback) => {

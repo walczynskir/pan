@@ -85,15 +85,11 @@ main { padding-block: 10px; }
   --bg: #ebddc5; --paper: #f7f2e7; --ink: #12363f; --muted: #3e5b60;
   --accent: #07586a; --line: #9eaeb0; --wash: #e7eee8;
 }
-:root:is([data-scenery="garden"], [data-scenery="tropics"], [data-scenery="beach"], [data-scenery="orange-grove"], [data-scenery="copper"], [data-scenery="starry-sky"]) {
-  & #game-area, & .theme-preview .felt { background: var(--gc-scene-display) center / cover no-repeat var(--bg); }
-  & .game { background: transparent; border-color: #ffffff60; }
-  & #game-area .felt { background: transparent; }
-}
 #opponents { display: flex; justify-content: center; gap: clamp(4px, 2vw, 12px); }
 #table {
   grid-template-rows: 44px var(--pile-height) 81px auto;
   isolation: isolate;
+  border: 1px solid var(--line);
 }
 #opponents {
   --north-seat-offset: 0px;
@@ -194,28 +190,8 @@ main { padding-block: 10px; }
 }
 /* The playing surface is the central panel beneath the pile. */
 #table .pile-panel {
-  border: 1px solid var(--table-line);
-  border-radius: 42% / 49%;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
-}
-#table .pile-panel::before {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border: 1px solid var(--table-line);
-  border-radius: inherit;
-  opacity: .62;
-  pointer-events: none;
-}
-:root:not([data-theme="contrast"]) #table .pile-panel {
-  background-image: repeating-linear-gradient(45deg, #ffffff08 0 1px, transparent 1px 5px);
-  border-color: color-mix(in srgb, var(--table-line) 65%, var(--table-panel));
-  box-shadow:
-    inset 0 1px 2px #ffffff45,
-    inset 0 0 0 6px color-mix(in srgb, var(--table-panel) 78%, black),
-    inset 0 0 9px 7px #0004,
-    0 2px 3px #0003;
 }
 #pile {
   border-radius: inherit;
@@ -399,8 +375,12 @@ dialog::backdrop { background: #101e1bb0; }
 .dialog-heading h2 { margin: 0; font-size: 1.3rem; }
 .dialog-heading button { min-inline-size: 44px; font-size: 1.3rem; }
 .setup { margin-block-end: 12px; }
-#game-area.expanded { position: fixed; inset: 0; width: 100%; overflow: auto; z-index: 5; background: var(--bg); padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-.expanded > :is(.game, .game-toolbar) { max-width: 760px; margin-inline: auto; }
+#game-area.expanded {
+  position: fixed; inset: 0; width: 100%; overflow: auto; z-index: 5;
+  background: var(--gc-scene-display, none) center / cover no-repeat var(--bg);
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+.expanded > :is(.game, .game-toolbar, #move-history) { max-width: 760px; margin-inline: auto; }
 .expanded #my-progress { display: none; }
 .game-footer { margin-block: 14px; }
 
@@ -415,7 +395,7 @@ dialog::backdrop { background: #101e1bb0; }
 #pile-cards .playing-card + .playing-card { margin-inline-start: calc(1px - var(--card-width)); }
 .seat-caption { display: flex; max-inline-size: 100%; min-inline-size: 0; align-items: center; justify-content: center; gap: 2px 5px; }
 .seat-caption strong { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#move-history { padding: 8px; margin-block: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+#move-history { padding: 8px; margin-block: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 #move-history summary { cursor: pointer; font-weight: 700; }
 #history-list { margin-block: 6px 0; padding: 0; list-style: none; }
 #history-list li { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-block-start: 1px solid var(--line); padding: 5px; }

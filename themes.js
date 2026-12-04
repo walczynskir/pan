@@ -17,5 +17,7 @@ const palettes = { sage: 'classic', garden: 'sage', herbal: 'sage', 'orange-grov
 
 export function applyTheme(root, value, contrast = false) {
   root.dataset.theme = contrast ? 'contrast' : palettes[value] ?? value;
-  root.dataset.scenery = contrast ? 'contrast' : value;
+  root.dataset.scenery = contrast ? 'contrast' : value === 'night-sky' ? 'navy' : value;
+  if (!contrast && Object.hasOwn(rewards, value)) root.dataset.scenicReward = value;
+  else delete root.dataset.scenicReward;
 }

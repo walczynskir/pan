@@ -96,6 +96,12 @@
 
 /* These aliases distinguish illustrated rewards from similarly named solid palettes. */
 :root:is([data-theme="garden"], [data-scenery="garden"], [data-scenic-reward="garden"]) { --gc-scene-image: url("garden.webp"); }
+
+:root[data-scenery="garden"]:not([data-theme="contrast"]) {
+  --palette-paper: #dee9d7;
+  --palette-wash: #cfdfc5;
+}
+
 :root:is([data-scenery="tropics"], [data-scenic-reward="tropics"]) { --gc-scene-image: url("tropics.webp"); }
 :root:is([data-scenery="beach"], [data-scenic-reward="beach"]) { --gc-scene-image: url("beach.webp"); }
 :root:is([data-scenery="orange-grove"], [data-scenic-reward="orange-grove"], [data-illustration="orange-grove"]) {
@@ -116,6 +122,15 @@
 }
 @media (orientation: landscape) {
   :root { --gc-scene-display: var(--gc-scene-image); }
+}
+
+/* Keep the scenery continuous around the game and underneath its controls. */
+:root:is([data-scenery="garden"], [data-scenery="tropics"], [data-scenery="beach"], [data-scenery="orange-grove"], [data-scenery="copper"], [data-scenery="night-sky"], [data-scenic-reward]):not([data-theme="contrast"]) .gc-theme-scene-page {
+  min-block-size: 100dvh;
+  background: var(--gc-scene-display, none) center / cover no-repeat var(--palette-bg, var(--bg, #eeeee6));
+}
+:root:is([data-scenery="garden"], [data-scenery="tropics"], [data-scenery="beach"], [data-scenery="orange-grove"], [data-scenery="copper"], [data-scenery="night-sky"], [data-scenic-reward]):not([data-theme="contrast"]) .gc-theme-scene-shell {
+  background: color-mix(in srgb, var(--paper) 83%, transparent);
 }
 
 :root[data-theme] .gc-theme-header {
@@ -164,6 +179,49 @@
   background: var(--gc-theme-panel);
   color: var(--gc-theme-panel-ink);
   border-color: var(--gc-theme-panel-line);
+}
+/* Player labels use the same scale as the seats in 3–5–8. */
+.gc-player-name {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+:is(html.larger, body.large) .gc-player-name { font-size: .92rem; }
+.gc-player-value {
+  font-size: .73rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The oval playing surface from Pan, layered over the shared panel palette. */
+.gc-theme-felt {
+  position: relative;
+  border: 1px solid var(--gc-theme-panel-line);
+  border-radius: 42% / 49%;
+}
+.gc-theme-felt::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--gc-theme-panel-line);
+  border-radius: inherit;
+  opacity: .62;
+  pointer-events: none;
+}
+:root[data-theme]:not([data-theme="contrast"]) .gc-theme-felt {
+  background-image: repeating-linear-gradient(45deg, #ffffff08 0 1px, transparent 1px 5px);
+  border-color: color-mix(in srgb, var(--gc-theme-panel-line) 65%, var(--gc-theme-panel));
+  box-shadow:
+    inset 0 1px 2px #ffffff45,
+    inset 0 0 0 6px color-mix(in srgb, var(--gc-theme-panel) 78%, black),
+    inset 0 0 9px 7px #0004,
+    0 2px 3px #0003;
 }
 :root[data-theme] :is(.gc-theme-panel.current, .current .gc-theme-panel) {
   border-color: var(--gc-theme-current);
