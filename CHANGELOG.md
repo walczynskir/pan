@@ -1,3 +1,7 @@
+# 1.3.4
+
+- Ramki i typografia liczników kart przy graczach odpowiadają licznikom w Kierkach.
+
 # 1.3.3
 
 - Nowy wspólny puchar zwycięstwa pojawia się na środku planszy lub stołu.
