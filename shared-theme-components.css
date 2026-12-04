@@ -134,6 +134,9 @@
 }
 
 :root[data-theme] .gc-theme-header {
+  inline-size: 100%;
+  max-inline-size: 760px;
+  margin-inline: auto;
   background: var(--gc-theme-header-bg);
   color: var(--gc-theme-header-ink);
   border-block-end: var(--gc-theme-header-border);
