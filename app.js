@@ -237,6 +237,7 @@ function renderAvatar(node, player, length) {
   badge.setAttribute('role', 'img');
   const place = game.winner === player ? 1 : completionOrder(game).indexOf(player) + 1;
   const loser = game.loser === player;
+  badge.classList.toggle('remaining-cards', !loser && length > 0);
   const label = loser ? 'Pan' : length ? t('Karty: {count}').replace('{count}', length) :
     place ? t('Miejsce {place}').replace('{place}', place) : t('Bez kart');
   badge.textContent = loser ? 'Pan' : length || (['🥇', '🥈', '🥉'][place - 1] ?? '–');

@@ -177,6 +177,15 @@ main { padding-block: 10px; }
   border: 1px solid var(--table-line); background: var(--paper); color: var(--ink);
   font: 750 .68rem/1.4 system-ui, sans-serif; white-space: nowrap;
 }
+.card-count.remaining-cards {
+  min-inline-size: 0;
+  border-color: currentColor;
+  border-radius: 4px;
+  font-size: .73rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
 .your-seat { justify-self: center; inline-size: min(100%, 8rem); }
 .center { display: grid; justify-items: center; align-content: start; }
 .pile-panel {
