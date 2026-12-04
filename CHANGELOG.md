@@ -1,3 +1,7 @@
+# 1.3.6
+
+- Nagłówek na telefonie sięga obu krawędzi ekranu, jak w Kierkach.
+
 # 1.3.5
 
 - Duży panel wokół rozgrywki, tła motywów obrazkowych i kolory stołu korzystają ze wspólnego wzorca Games Chest.
