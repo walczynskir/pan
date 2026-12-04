@@ -1,3 +1,7 @@
+# 1.3.3
+
+- Nowy wspólny puchar zwycięstwa pojawia się na środku planszy lub stołu.
+
 # 1.3.2
 
 - Dołączono liczenie wizyt w Umami Games Chest pod tagiem `pan`.
