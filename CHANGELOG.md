@@ -1,3 +1,7 @@
+# 1.5.1
+
+- Poprawiono kontrast napisów i odnośników w stopce motywu Ogród.
+
 # 1.5.0
 
 - Wspólna galeria motywów pokazuje miniatury gry, aktywny motyw oraz postęp w odblokowaniu nagród.
