@@ -1,3 +1,7 @@
+# 1.5.0
+
+- Wspólna galeria motywów pokazuje miniatury gry, aktywny motyw oraz postęp w odblokowaniu nagród.
+
 # 1.4.1
 
 - Ujednolicono odstępy między nagłówkiem, postępami, paskiem przycisków i głównym panelem oraz zaokrąglenie panelu „Moje postępy”.

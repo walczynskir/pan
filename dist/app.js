@@ -82,43 +82,19 @@ function themeAvailable(theme) {
 }
 
 function openGallery() {
-  const countFormat = new Intl.NumberFormat(prefs.language);
-  const tile = value => {
-    const wrapper = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.disabled = !themeAvailable(value);
-    if (prefs.theme === value) button.setAttribute('aria-current', 'true');
-    const thumbnail = document.createElement('span');
-    thumbnail.className = 'theme-thumbnail';
-    thumbnail.setAttribute('aria-hidden', 'true');
-    const frame = document.createElement('iframe');
-    frame.tabIndex = -1;
-    frame.loading = 'lazy';
-    frame.title = t(themes[value]);
-    frame.src = 'theme-preview.html?theme=' + value;
-    thumbnail.append(frame);
-    const name = document.createElement('strong');
-    name.textContent = t(themes[value]);
-    button.append(thumbnail, name);
-    if (Object.hasOwn(rewards, value)) {
-      const { goal, count, wins } = rewardProgress(value);
-      const detail = document.createElement('small');
-      const progress = countFormat.format(Math.min(goal, count)) + '/' + countFormat.format(goal);
-      detail.textContent = progress + ' · ' + (wins ? copy()[9] : t('Ukończone partie')) + ' · ' +
-        t(button.disabled ? 'Zablokowany' : 'Odblokowany');
-      button.append(detail);
-    }
-    button.onclick = () => {
-      updatePrefs({ theme: value });
-      $('theme-gallery').close();
-    };
-    wrapper.append(button);
-    return wrapper;
-  };
-  $('gallery-ordinary').replaceChildren(...Object.keys(themes).filter(value => !Object.hasOwn(rewards, value)).map(tile));
-  $('gallery-rewards').replaceChildren(...Object.keys(rewards).map(tile));
-  openDialog('theme-gallery');
+  clearTimeout(timer);
+  GamesChestThemeGallery.open($('theme-gallery'), {
+    entries: Object.keys(themes).map(id => {
+      const progress = Object.hasOwn(rewards, id) ? rewardProgress(id) : undefined;
+      return {
+        id, label: t(themes[id]), available: themeAvailable(id),
+        reward: progress && { ...progress, description: progress.wins ? copy()[9] : t('Ukończone partie') }
+      };
+    }),
+    featured: featuredThemes, current: prefs.theme, trigger: $('theme'),
+    preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id, label),
+    choose: id => updatePrefs({ theme: id }), onClose: scheduleComputer
+  });
 }
 
 function renderProgress() {
@@ -612,7 +588,6 @@ $('taken-dialog').addEventListener('close', () => {
   seat?.querySelector('.taken-label')?.focus({ preventScroll: true });
 });
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => button.closest('dialog').close();
-$('theme-gallery').addEventListener('close', () => $('theme').focus({ preventScroll: true }));
 const pile = $('pile');
 const pilePreview = $('pile-preview');
 let pilePress;

@@ -16,16 +16,18 @@
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css?v=0.9.0">
 <link rel="stylesheet" href="shared-victory.css?v=1.3.3"><link rel="stylesheet" href="card-backs.css">
 <link rel="stylesheet" href="games-chest-menu.css?v=1.3.1"><link rel="stylesheet" href="progress-bar.css?v=1.4.1">
-<link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="pan.css?v=1.3.6"><link rel="stylesheet" href="theme-gallery.css"><script defer src="shared-victory.js?v=1.3.3"></script><script defer src="shared-footer.js"></script>
+<link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="pan.css?v=1.3.6"><link rel="stylesheet" href="theme-gallery.css?v=shared-gallery-1"><script defer src="shared-victory.js?v=1.3.3"></script><script defer src="shared-footer.js"></script>
 <script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
 <script defer src="preferences-strings.js"></script>
 <script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
-<script defer src="games-chest-menu.js?v=1.3.1" data-game="pan"></script><script type="module" src="app.js?v=1.4.0"></script>
+<script defer src="games-chest-menu.js?v=1.3.1" data-game="pan"></script><script type="module" src="app.js?v=1.5.0"></script>
 <link rel="stylesheet" href="shared-theme-components.css?v=1.3.6">
 <link rel="stylesheet" href="shared-player-editor.css?v=1">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="pan.games-chest.com" data-tag="pan" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <link rel="stylesheet" href="shared-welcome.css?v=1.4.0">
 <script defer src="shared-welcome.js?v=1.4.0" data-game="pan"></script>
+<script src="shared-theme-gallery.js?v=1.5.0"></script>
+<link rel="stylesheet" href="shared-theme-gallery.css?v=1.5.0">
 </head><body class="gc-theme-scene-page">
 <header class="masthead gc-theme-header"><h1><img src="logo.svg?v=0.9.1" alt="" width="38" height="38"> Pan</h1>
 <div class="accessibility"><button id="contrast" type="button" data-t="Kontrast"></button><label><input id="large" type="checkbox" data-label="Większy tekst"> A+</label></div>
@@ -75,12 +77,7 @@
 </section>
 </section>
 <details id="move-history" hidden><summary data-t="Historia ruchów"></summary><p id="history-empty" data-t="Brak zapisanych ruchów"></p><ol id="history-list"></ol></details>
-<dialog id="theme-gallery" aria-labelledby="gallery-title">
-  <form method="dialog"><div class="gallery-heading"><h2 id="gallery-title" data-t="Motywy"></h2><button data-label="Zamknij" autofocus>×</button></div></form>
-  <ul class="theme-grid" id="gallery-ordinary"></ul>
-  <h3 data-t="Motywy za osiągnięcia"></h3>
-  <ul class="theme-grid" id="gallery-rewards"></ul>
-</dialog>
+<dialog id="theme-gallery"></dialog>
 <dialog id="game-picker" aria-labelledby="game-picker-title" translate="no">
   <div class="game-picker-header">
     <h2 id="game-picker-title">Inne gry</h2>
@@ -183,7 +180,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.4.1</span>
+    <span id="footer-version" translate="no">v1.5.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
