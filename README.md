@@ -25,3 +25,7 @@ Po pozbyciu się kart domyślnie komputery dogrywają w tle. W ustawieniach moż
 Dotknięcie karty zagrywa jedną kartę. Skrót ×4 nad ręką zagrywa cały komplet. Krótkie dotknięcie stosu pozwala dobrać trzy karty albo wszystkie nad kartą otwarcia, a przytrzymanie stosu pokazuje jego zawartość. W ocenie końcówki poziom Trudny uwzględnia dostępne czwórki po obu stronach.
 
 Gdy na stosie leży tylko karta otwarcia, można dołożyć jednym ruchem pozostałe trzy dziewiątki po 9♥ albo trzy siódemki po 7♥.
+
+## Wspólna galeria motywów
+
+Gotowa gra w `dist/` zawiera galerię, palety i ilustracje z pakietu `@games-chest/ui`. Komplet tych plików generuje `npm run sync:ui` do świeżego katalogu `dist/vendor/games-chest-ui`. Przypięty commit pakietu zapisują `package.json`, `package-lock.json` i manifest publikacji. Pobrany pakiet można sprawdzić poleceniem `npm run check:ui`. `npm run test:gallery` uruchamia test przeglądarkowy po zainstalowaniu przeglądarki poleceniem `npx playwright install chromium`.
