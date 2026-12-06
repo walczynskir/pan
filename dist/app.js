@@ -343,9 +343,7 @@ function render() {
   $('move-limit').value = String(prefs.moveLimit);
   $('play-pace').value = prefs.pace;
   $('language').value = prefs.language;
-  const visibleThemes = featuredThemes.includes(prefs.theme) ? featuredThemes : [...featuredThemes, prefs.theme];
-  $('theme').replaceChildren(...visibleThemes.map(key => new Option(t(themes[key]), key)), new Option(t('Więcej motywów…'), 'more'));
-  $('theme').value = prefs.theme;
+  updateThemeTrigger(t(themes[prefs.theme]), t('Motyw'));
   const full = $('game-area').classList.contains('expanded');
   const fullLabel = t(full ? 'Wyjdź z pełnego ekranu' : 'Pełny ekran');
   $('fullscreen').setAttribute('aria-label', fullLabel);
@@ -490,13 +488,7 @@ function scheduleComputer() {
 
 function updatePrefs(changes) { prefs = { ...prefs, ...changes }; save(); render(); }
 $('language').onchange = event => updatePrefs({ language: event.target.value });
-$('theme').onchange = event => {
-  const value = event.target.value;
-  if (value === 'more') {
-    event.target.value = prefs.theme;
-    openGallery();
-  } else if (themeAvailable(value)) updatePrefs({ theme: value });
-};
+const updateThemeTrigger = GamesChestThemeGallery.mountTrigger($('theme'), { dialog: $('theme-gallery'), open: openGallery });
 $('contrast').onclick = () => updatePrefs({ contrast: !prefs.contrast });
 $('large').onchange = event => updatePrefs({ large: event.target.checked });
 $('show-history').onchange = event => updatePrefs({ undo: event.target.checked });
