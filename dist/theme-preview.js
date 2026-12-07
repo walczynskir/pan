@@ -1,4 +1,4 @@
-import { applyTheme, themes } from './themes.js?v=1.3.5';
+import { applyTheme, themes } from './themes.js?v=1.6.5';
 
 const theme = new URLSearchParams(location.search).get('theme');
 applyTheme(document.documentElement, Object.hasOwn(themes, theme) ? theme : 'sage');
