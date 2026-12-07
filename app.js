@@ -704,18 +704,17 @@ function start() {
   save();
   render();
 }
-let newGameOpener;
+const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'));
 function setup(showVariants, opener) {
-  newGameOpener = opener;
   $('players').value = prefs.players;
   $('deck').value = prefs.lowestRank;
   $('variant-fields').hidden = !showVariants;
   $('new-warning').hidden = isFinished(game) || !game.pile.length;
-  openDialog('new-dialog');
+  clearTimeout(timer);
+  showNewGameDialog({ opener, initialFocus: showVariants ? $('players') : undefined });
 }
 $('new').onclick = () => !isFinished(game) && game.pile.length ? setup(false, $('new')) : start();
 $('variants').onclick = () => setup(true, $('variants'));
-$('new-dialog').addEventListener('close', () => newGameOpener?.focus({ preventScroll: true }));
 $('new-form').onsubmit = event => {
   event.preventDefault();
   prefs = { ...prefs, players: Number($('players').value), lowestRank: Number($('deck').value) };
