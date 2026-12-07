@@ -1,3 +1,7 @@
+# 1.6.13
+
+- Galeria motywów ma neutralne kolory i prostokątne kafelki. Kolory poszczególnych motywów widać w miniaturach plansz i stołów.
+
 # 1.6.12
 
 - Kafelki standardowe mają ten sam układ i próbki kolorów. Podglądy w ramkach ładują się w miarę przewijania galerii.
