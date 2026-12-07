@@ -47,7 +47,7 @@ main { padding-block: 10px; }
 .game-toolbar, .game-tools, .new-buttons { display: flex; align-items: center; }
 .game-toolbar { gap: 5px; justify-content: space-between; margin-block: 6px 8px; }
 .game-tools { justify-content: end; gap: 4px; min-inline-size: 0; }
-.game-toolbar button { flex: 0 1 auto; min-inline-size: 42px; font-weight: 650; }
+.game-toolbar button { flex: 0 1 auto; min-inline-size: 42px; font-weight: 650; border-radius: var(--palette-toolbar-radius, 8px); }
 .new-buttons #new { border-start-end-radius: 0; border-end-end-radius: 0; }
 #variants { display: grid; place-items: center; min-inline-size: 32px; padding: 0 6px; background: var(--wash);
   border-inline-start: 0; border-start-start-radius: 0; border-end-start-radius: 0; }

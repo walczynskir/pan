@@ -1,3 +1,7 @@
+# 1.6.14
+
+- Klasyczny ma prostokątne przyciski i panel „Moje postępy”, co odróżnia go od Szałwii.
+
 # 1.6.13
 
 - Galeria motywów ma neutralne kolory i prostokątne kafelki. Kolory poszczególnych motywów widać w miniaturach plansz i stołów.
