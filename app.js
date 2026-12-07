@@ -6,6 +6,10 @@ import { bindSettingsDialog } from './shared-settings.js';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
+const updateNewGame = GamesChestNewGame.mount($('new-game-controls'), {
+  startId: 'new', dialog: $('new-dialog'), optionsId: 'variants'
+});
+const refreshToolbar = GamesChestToolbar.mount(document.querySelector('.game-toolbar'));
 const read = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
@@ -348,10 +352,15 @@ function render() {
   const fullLabel = t(full ? 'Wyjdź z pełnego ekranu' : 'Pełny ekran');
   $('fullscreen').setAttribute('aria-label', fullLabel);
   $('fullscreen').setAttribute('aria-pressed', full);
-  $('fullscreen').querySelector('.fullscreen-label').textContent = fullLabel;
+  $('fullscreen-label').textContent = fullLabel;
   $('undo').hidden = $('redo').hidden = !prefs.undo;
   $('undo').disabled = !past.length || isFinished(game);
   $('redo').disabled = !future.length || isFinished(game);
+  updateNewGame({
+    label: t('Nowa gra'), optionsLabel: t('Wybierz wariant'),
+    confirmStart: !isFinished(game) && game.pile.length > 0
+  });
+  refreshToolbar();
   const turn = !isFinished(game) && game.turn === 0;
   const { plays, take } = legalMoves(game);
   $('opponents').replaceChildren(...game.hands.slice(1).map((hand, offset) => {
@@ -561,6 +570,7 @@ $('fullscreen').onclick = () => {
   render();
 };
 document.addEventListener('keydown', event => {
+  if (event.defaultPrevented) return;
   if (event.key === 'Escape' && moveChoice) {
     event.preventDefault();
     closeMoveChoice(true);
@@ -682,6 +692,9 @@ window.addEventListener('blur', () => finishPilePress(false));
 
 $('help-button').onclick = () => openDialog('help');
 $('settings-button').onclick = () => openDialog('settings');
+$('settings').addEventListener('close', () => GamesChestToolbar.focus($('settings-button')));
+$('help').addEventListener('close', () => GamesChestToolbar.focus($('help-button')));
+$('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
 function start() {
   game = deal(prefs);
   id = newId();
@@ -691,15 +704,18 @@ function start() {
   save();
   render();
 }
-function setup(showVariants) {
+let newGameOpener;
+function setup(showVariants, opener) {
+  newGameOpener = opener;
   $('players').value = prefs.players;
   $('deck').value = prefs.lowestRank;
   $('variant-fields').hidden = !showVariants;
   $('new-warning').hidden = isFinished(game) || !game.pile.length;
   openDialog('new-dialog');
 }
-$('new').onclick = () => !isFinished(game) && game.pile.length ? setup(false) : start();
-$('variants').onclick = () => setup(true);
+$('new').onclick = () => !isFinished(game) && game.pile.length ? setup(false, $('new')) : start();
+$('variants').onclick = () => setup(true, $('variants'));
+$('new-dialog').addEventListener('close', () => newGameOpener?.focus({ preventScroll: true }));
 $('new-form').onsubmit = event => {
   event.preventDefault();
   prefs = { ...prefs, players: Number($('players').value), lowestRank: Number($('deck').value) };
