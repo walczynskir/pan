@@ -365,7 +365,11 @@ dialog::backdrop { background: #101e1bb0; }
 .setup { margin-block-end: 12px; }
 #game-area.expanded {
   position: fixed; inset: 0; width: 100%; overflow: auto; z-index: 5;
-  background: var(--gc-scene-display, none) center / cover no-repeat var(--bg);
+  background-color: var(--bg);
+  background-image: inherit;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 .expanded > :is(.game, .game-toolbar, #move-history) { max-width: 760px; margin-inline: auto; }

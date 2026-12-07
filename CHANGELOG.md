@@ -1,3 +1,7 @@
+# 1.6.6
+
+- Pełny ekran korzysta z ilustracji załadowanej przez wspólny arkusz.
+
 # 1.6.5
 
 - Rozgrywka i galeria korzystają ze wspólnych palet Games Chest UI.
