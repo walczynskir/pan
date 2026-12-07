@@ -70,20 +70,8 @@ main { padding-block: 10px; }
   background: var(--wash); color: #fff; border-radius: 12px;
 }
 /* Classic felt and colors from Osiem Asów. Other solid tables use the shared wash. */
-:root[data-theme="classic"] {
-  --bg: #e7eee5; --paper: #f7f5eb; --ink: #182d20; --muted: #496151;
-  --accent: #225e3b; --line: #acbeae; --wash: #deebdd;
-}
 :root[data-theme="classic"] .felt {
   background: radial-gradient(ellipse at 50% 38%, #287846, #125032 78%);
-}
-:root[data-theme="tropics"] {
-  --bg: #e4edf0; --paper: #f3f4eb; --ink: #152f42; --muted: #38596b;
-  --accent: #184e77; --line: #9eb6bf; --wash: #dcebef;
-}
-:root[data-theme="beach"] {
-  --bg: #ebddc5; --paper: #f7f2e7; --ink: #12363f; --muted: #3e5b60;
-  --accent: #07586a; --line: #9eaeb0; --wash: #e7eee8;
 }
 #opponents { display: flex; justify-content: center; gap: clamp(4px, 2vw, 12px); }
 #table {

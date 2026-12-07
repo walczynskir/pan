@@ -3,7 +3,7 @@ import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLi
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.0.0';
 import { bindSettingsDialog } from './shared-settings.js';
-import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.3.5';
+import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
 const read = (key, fallback) => {
@@ -92,7 +92,7 @@ function openGallery() {
       };
     }),
     featured: featuredThemes, current: prefs.theme, trigger: $('theme'),
-    preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id, label),
+    preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.6.5', label),
     choose: id => updatePrefs({ theme: id }), onClose: scheduleComputer
   });
 }
