@@ -85,13 +85,16 @@ function themeAvailable(theme) {
   return count >= goal;
 }
 
+const themeName = id => GamesChestThemeGallery.catalogue.name(
+  ({ sage: 'classic', herbal: 'sage', 'night-sky': 'navy' })[id] ?? id, prefs.language);
+
 function openGallery() {
   clearTimeout(timer);
   GamesChestThemeGallery.open($('theme-gallery'), {
     entries: Object.keys(themes).map(id => {
       const progress = Object.hasOwn(rewards, id) ? rewardProgress(id) : undefined;
       return {
-        id, label: t(themes[id]), available: themeAvailable(id),
+        id, label: themeName(id), available: themeAvailable(id),
         reward: progress && { ...progress, description: progress.wins ? copy()[9] : t('Ukończone partie') }
       };
     }),
@@ -104,7 +107,7 @@ function openGallery() {
 function renderProgress() {
   const data = reset.records(Object.entries(results));
   const next = Object.keys(rewards).find(theme => !themeAvailable(theme));
-  const reward = next ? { name: t(themes[next]), ...rewardProgress(next) } : null;
+  const reward = next ? { name: themeName(next), ...rewardProgress(next) } : null;
   GamesChestProgressBar(prefs.language, data.length, reward, () => [
     [t('Ukończone partie'), data.length],
     [copy()[9], data.filter(([, outcome]) => outcome === 'win').length],
@@ -347,7 +350,7 @@ function render() {
   $('move-limit').value = String(prefs.moveLimit);
   $('play-pace').value = prefs.pace;
   $('language').value = prefs.language;
-  updateThemeTrigger(t(themes[prefs.theme]), t('Motyw'));
+  updateThemeTrigger(themeName(prefs.theme), t('Motyw'));
   const full = $('game-area').classList.contains('expanded');
   const fullLabel = t(full ? 'Wyjdź z pełnego ekranu' : 'Pełny ekran');
   $('fullscreen').setAttribute('aria-label', fullLabel);
