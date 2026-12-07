@@ -1,3 +1,7 @@
+# 1.6.9
+
+- Nagłówek i pasek „Moje postępy” w Klasycznym mają jasnozielone tło. Kolory paska pochodzą ze wspólnej palety.
+
 # 1.6.8
 
 - Wybór języka i motywu oraz pasek „Moje postępy” przejmują kształt aktywnego motywu.
