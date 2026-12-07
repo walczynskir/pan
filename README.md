@@ -16,7 +16,7 @@ Palety, rewersy, ilustracje motywów, ikona ustawień, okno innych gier, stopka,
 
 Dialog ustawień korzysta ze [wspólnego szablonu Games Chest](../projekt/szablon-gry/README.md).
 
-Katalog motywów i ilustracje zaczerpnięto z Ośmiu Asów. Motywy z ilustracjami są nagrodami. Ogród odblokowuje pierwsza ukończona partia, Tropiki pierwsza wygrana, Pomarańcze trzy ukończenia, Plażę pięć ukończeń, Miedź i patynę pięć wygranych, a Nocne niebo dziesięć wygranych. Próg ukończeń uwzględnia także partie zamknięte po osiągnięciu limitu ruchów, a próg wygranych liczy tylko pierwsze miejsca. Reset widocznych statystyk zachowuje dorobek nagród.
+Katalog motywów i ilustracje zaczerpnięto z Ośmiu Asów. Motywy z ilustracjami są nagrodami. Ogród odblokowuje pierwsza ukończona partia, Tropiki pierwsza wygrana, Pomarańczowy gaj trzy ukończenia, Plażę pięć ukończeń, Miedź i patynę pięć wygranych, a Nocne niebo dziesięć wygranych. Próg ukończeń uwzględnia także partie zamknięte po osiągnięciu limitu ruchów, a próg wygranych liczy tylko pierwsze miejsca. Reset widocznych statystyk zachowuje dorobek nagród.
 
 Pierwsze miejsce daje wygraną i puchar. Miejsca pomiędzy pierwszym a ostatnim liczą się jako „Pozostałe miejsca”. Ostatnie miejsce oznacza przegraną.
 
