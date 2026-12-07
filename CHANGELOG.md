@@ -1,3 +1,7 @@
+# 1.6.7
+
+- Przycisk „Kontrast” korzysta ze wspólnego kształtu aktywnego motywu.
+
 # 1.6.6
 
 - Pełny ekran korzysta z ilustracji załadowanej przez wspólny arkusz.
