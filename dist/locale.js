@@ -139,7 +139,7 @@ const english = {
   'Moje postępy': 'My progress', 'Motywy za osiągnięcia': 'Achievement themes', 'Odblokowany': 'Unlocked',
   'Motywy': 'Themes', 'Więcej motywów…': 'More themes…', 'Przegrane': 'Losses', 'Remisy': 'Ties',
   'Klasyczny': 'Classic', 'Ogród': 'Garden', 'Tropiki': 'Tropics', 'Plaża': 'Beach', 'Ukraina': 'Ukraine',
-  'Pomarańczowy gaj': 'Orange Grove', 'Miedź i patyna': 'Copper and Patina', 'Nocne niebo': 'Night Sky',
+  'Pomarańcze': 'Orange Grove', 'Miedź i patyna': 'Copper and Patina', 'Nocne niebo': 'Night Sky',
   'Język': 'Language', 'Motyw': 'Theme', 'Kontrast': 'Contrast', 'Wysoki kontrast': 'High contrast',
   'Większy tekst': 'Larger text', 'Zamknij': 'Close', 'Stół': 'Table', 'Sterowanie grą': 'Game controls', 'Rozgrywka': 'Game',
   'Rozpocząć nową grę?': 'Start a new game?', 'Obecna rozgrywka zostanie zastąpiona.': 'The current game will be replaced.',
