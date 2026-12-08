@@ -1,3 +1,7 @@
+## 1.8.17
+
+- Wzmocniono obramowania pól i przycisków w motywie Mandarynka.
+
 # 1.8.14
 
 ## 1.8.16
