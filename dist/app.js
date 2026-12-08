@@ -339,7 +339,7 @@ function render() {
     node.setAttribute('aria-label', t(node.dataset.label));
     if (node.tagName === 'BUTTON') node.title = t(node.dataset.label);
   }
-  $('contrast').textContent = '◐ ' + t('Kontrast');
+  $('contrast').textContent = t('Kontrast');
   $('contrast').setAttribute('aria-label', t('Wysoki kontrast'));
   $('contrast').setAttribute('aria-pressed', prefs.contrast);
   $('large').checked = prefs.large;
