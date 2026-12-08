@@ -1,5 +1,9 @@
 # 1.8.14
 
+## 1.8.16
+
+- Wprowadzenie do gry ma narożniki aktywnego motywu i wspólny przycisk × w nagłówku.
+
 ## 1.8.15
 
 - Komunikat o aktualizacji korzysta ze wspólnego modułu PWA i kolorów aktywnego motywu.
