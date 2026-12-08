@@ -185,7 +185,7 @@ main { padding-block: 10px; }
   .felt { --pile-height: 236px; }
 }
 #pile.waiting .playing-card { opacity: .8; }
-#status { justify-self: center; margin: 0; max-block-size: 2.75rem; overflow: auto; padding: 4px 9px; background: var(--gc-theme-panel, var(--table-panel)); color: #fff; border-radius: 8px; font-size: .86rem; text-align: center; }
+#status { justify-self: center; margin: 0; max-block-size: 2.75rem; overflow: auto; padding: 4px 9px; background: var(--gc-theme-panel, var(--table-panel)); color: #fff; font-size: .86rem; text-align: center; }
 .controls { padding-block-start: 8px; overflow-anchor: none; }
 .last-move { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; min-block-size: 23px; font-size: .72rem; }
 #table .last-move { align-content: center; align-self: stretch; inline-size: 100%; min-inline-size: 0; }
