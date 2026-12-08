@@ -1,5 +1,9 @@
 # 1.8.14
 
+## 1.8.15
+
+- Komunikat o aktualizacji korzysta ze wspólnego modułu PWA i kolorów aktywnego motywu.
+
 - Wspólny nagłówek pokazuje flagi także przy pozycjach na liście języków.
 
 # 1.8.13
