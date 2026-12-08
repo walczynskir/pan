@@ -1,3 +1,7 @@
+# 1.8.11
+
+- Wyśrodkowano strzałkę w dwuczęściowym przycisku „Nowa gra”.
+
 # 1.8.10
 
 - Stopka okna „Nowa gra” ma po 14 px odstępu nad i pod przyciskami oraz subtelniejszą kreskę.
