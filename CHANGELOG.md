@@ -1,3 +1,7 @@
+## 1.8.19
+
+- Ujednolicono kolor etykiet aktywnych pól w Ustawieniach we wszystkich motywach.
+
 ## 1.8.18
 
 - Przycisk „Wprowadzenie do gry” w Ustawieniach używa obramowania i narożników aktywnego motywu.
