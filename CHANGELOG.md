@@ -1,3 +1,7 @@
+## 1.9.2
+
+- Poprawiono narożniki na styku przycisku „Nowa gra” i strzałki.
+
 ## 1.9.1
 
 - Ujednolicono typografię, ramki i kolory wspólnych kontrolek w aktywnym motywie.
