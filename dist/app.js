@@ -1,4 +1,4 @@
-import { createAvatarEditor } from './shared-player-editor.js?v=3';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.0.0';
@@ -24,7 +24,7 @@ const paces = {
   slow: { move: 1200, take: 2400 }
 };
 const moveLimits = [300, 600, 0];
-const defaults = { finishInBackground: true, moveLimit: 300, difficulty: 'medium', pace: 'normal', showMoveHistory: false, names: ['', '', '', ''], language: 'pl', theme: 'sage', contrast: false, large: false, undo: false, players: 4, lowestRank: 9 };
+const defaults = { finishInBackground: true, moveLimit: 300, difficulty: 'medium', pace: 'normal', showMoveHistory: false, avatarEditingLocked: false, names: ['', '', '', ''], language: 'pl', theme: 'sage', contrast: false, large: false, undo: false, players: 4, lowestRank: 9 };
 const profile = read(profileKey, {});
 let prefs = { ...defaults, ...profile.prefs };
 let results = profile.results ?? {};
@@ -43,14 +43,19 @@ const avatarEditor = createAvatarEditor({
   storageKey: 'games-chest-pan.avatar.v1', buttonPrefix: 'edit-avatar-',
   playerName, defaultName, language: () => prefs.language, translate: key => t(key),
   getName: player => prefs.names[player] ?? '',
-  saveName(player, name) {
-    const names = prefs.names.slice();
-    names[player] = Array.from(name.trim()).slice(0, 16).join('');
-    try {
-      localStorage.setItem(profileKey, JSON.stringify({ prefs: { ...prefs, names }, results }));
-      prefs = { ...prefs, names };
-      return true;
-    } catch { return false; }
+  editing: {
+    isLocked: () => prefs.avatarEditingLocked,
+    save(player, { name, locked }) {
+      const names = prefs.names.slice();
+      names[player] = Array.from(name.trim()).slice(0, 16).join('');
+      const next = { ...prefs, names, avatarEditingLocked: locked };
+      try {
+        localStorage.setItem(profileKey, JSON.stringify({ prefs: next, results }));
+        prefs = next;
+        return true;
+      } catch { return false; }
+    },
+    focusWhenLocked: '#settings-button:not([data-gc-folded]), #gc-toolbar-more'
   },
   onSave: render, onOpen: () => clearTimeout(timer), onClose: scheduleComputer
 });
@@ -214,7 +219,7 @@ function handFan(hand, player) {
 }
 
 function renderAvatar(node, player, length) {
-  node.replaceChildren(avatarEditor.button(player));
+  node.replaceChildren(avatarEditor.avatar(player));
   const badge = document.createElement('span');
   badge.className = 'card-count';
   badge.setAttribute('role', 'img');
@@ -345,6 +350,9 @@ function render() {
   $('large').checked = prefs.large;
   $('show-history').checked = prefs.undo;
   $('show-move-history').checked = prefs.showMoveHistory;
+  $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
+  $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
+  $('lock-avatar-editing-note').textContent = avatarEditingText('detail', prefs.language);
   $('difficulty').value = prefs.difficulty;
   $('finish-mode').value = prefs.finishInBackground ? 'background' : 'watch';
   $('move-limit').value = String(prefs.moveLimit);
@@ -695,6 +703,7 @@ window.addEventListener('blur', () => finishPilePress(false));
 
 $('help-button').onclick = () => openDialog('help');
 $('settings-button').onclick = () => openDialog('settings');
+$('lock-avatar-editing').onchange = ({ target }) => updatePrefs({ avatarEditingLocked: target.checked });
 $('settings').addEventListener('close', () => GamesChestToolbar.focus($('settings-button')));
 $('help').addEventListener('close', () => GamesChestToolbar.focus($('help-button')));
 $('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
@@ -742,13 +751,16 @@ const namesSchema = {
   }
 };
 const difficultySchema = { ...namesSchema, options: { ...namesSchema.options, difficulty: value => difficulties.includes(value) } };
-const schema = { ...difficultySchema, options: {
+const moveLimitSchema = { ...difficultySchema, options: {
   ...difficultySchema.options,
   finishInBackground: value => typeof value === 'boolean',
   moveLimit: value => moveLimits.includes(value)
 } };
+const schema = { ...moveLimitSchema, options: {
+  ...moveLimitSchema.options, avatarEditingLocked: value => typeof value === 'boolean'
+} };
 function parseBackup(source) {
-  for (const candidate of [schema, difficultySchema, namesSchema, paceSchema, legacySchema]) {
+  for (const candidate of [schema, moveLimitSchema, difficultySchema, namesSchema, paceSchema, legacySchema]) {
     try {
       const backup = GamesChestBackup.parse(source, candidate);
       return { ...backup, preferences: { ...defaults, ...backup.preferences } };
