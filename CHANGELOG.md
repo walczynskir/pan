@@ -1,3 +1,7 @@
+## 1.10.2
+
+- Wspólny HTML stopki z odnośnikami, tłumaczeniami i układem RTL.
+
 ## 1.10.1
 
 - W Ustawieniach nazwa opcji może zawinąć się do dwóch linii obok listy wyboru.

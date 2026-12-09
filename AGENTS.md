@@ -49,3 +49,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły gry op
 - Moduł `players` dostarcza portrety i edytor. Ustawienia i edytor udostępniają blokadę edycji awatarów i imion. Po włączeniu ukrywaj ołówki we wszystkich widokach i zachowuj portrety bez akcji. Edycję można przywrócić w Ustawieniach.
 
 - Typografię, obramowania i kolory wspólnych kontrolek nagłówka, paska postępów, belki i okien określa `@games-chest/ui`. Arkusze gry mapują paletę na własną planszę, stół i kontrolki rozgrywki.
+
+- HTML, style i tłumaczenia stopki generuj z modułu `footer` w `@games-chest/ui`. Gra podaje wersję i adres licencji oraz obsługuje błąd zapisu. Sprawdzaj zgodność pakietu, A+ i RTL.
