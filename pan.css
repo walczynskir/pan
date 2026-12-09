@@ -106,7 +106,7 @@ main { padding-block: 10px; }
   outline: 2px dashed var(--table-line);
   outline-offset: 2px;
 }
-.seat.finished:not(.pan-loser) .player-avatar-button > :not(.player-avatar-pencil) {
+.seat.finished:not(.pan-loser) :is(.player-avatar-button, .player-avatar-static) > :not(.player-avatar-pencil) {
   opacity: .55;
 }
 #table .seat.pan-loser .seat-avatar {
@@ -453,7 +453,7 @@ dialog::backdrop { background: #101e1bb0; }
 }
 
 
-.seat-avatar .player-avatar-button {
+.seat-avatar :is(.player-avatar-button, .player-avatar-static) {
   inline-size: 100%; block-size: 100%; min-block-size: 0;
   border: 0; background: transparent; color: inherit; font: inherit;
   pointer-events: auto;
