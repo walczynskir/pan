@@ -1,3 +1,7 @@
+## 1.9.1
+
+- Ujednolicono typografię, ramki i kolory wspólnych kontrolek w aktywnym motywie.
+
 ## 1.9.0
 
 - Podłączono wspólne portrety i edytor. Ustawienia oraz edytor pozwalają zablokować edycję awatarów i imion, zachowując widoczne portrety graczy.

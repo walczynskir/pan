@@ -47,3 +47,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły gry op
 - Etykiety aktywnych pól w Ustawieniach, ich wartości i tekst terminu zastosowania opcji korzystają z głównego koloru tekstu aktywnego motywu. Termin wyróżnia mniejsza czcionka. Arkusz `shared-settings.css` pochodzi z modułu `settings` w `@games-chest/ui`.
 
 - Moduł `players` dostarcza portrety i edytor. Ustawienia i edytor udostępniają blokadę edycji awatarów i imion. Po włączeniu ukrywaj ołówki we wszystkich widokach i zachowuj portrety bez akcji. Edycję można przywrócić w Ustawieniach.
+
+- Typografię, obramowania i kolory wspólnych kontrolek nagłówka, paska postępów, belki i okien określa `@games-chest/ui`. Arkusze gry mapują paletę na własną planszę, stół i kontrolki rozgrywki.

@@ -45,7 +45,7 @@ main { padding-block: 10px; }
   inline-size: 100%;
   padding-inline: max(10px, calc((100% - 760px) / 2));
 }
-@media (max-width: 410px) { .masthead { grid-template-columns: minmax(0,1fr) auto; } #contrast { font-size: .8rem; padding-inline: .4rem; max-inline-size: 126px; overflow-wrap: anywhere; } }
+@media (max-width: 410px) { .masthead { grid-template-columns: minmax(0,1fr) auto; } header:not([data-gc-game-header]) #contrast { font-size: .8rem; padding-inline: .4rem; max-inline-size: 126px; overflow-wrap: anywhere; } }
 .game { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 8px; }
 .felt {
   --seat-height: 128px;

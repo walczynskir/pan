@@ -9,7 +9,7 @@
     "test:gallery": "node node_modules/@games-chest/ui/bin/game-ui.mjs test-gallery",
     "check:ui-latest": "node node_modules/@games-chest/ui/bin/game-ui.mjs latest"
   },
-  "version": "1.9.0",
+  "version": "1.9.1",
   "gamesChestUI": {
     "game": "pan",
     "site": "dist",
@@ -17,7 +17,7 @@
     "modules": "theme-gallery,contrast-control,game-toolbar,new-game-dialog,game-panel,game-header,pwa,welcome,settings,players"
   },
   "devDependencies": {
-    "@games-chest/ui": "github:walczynskir/games-chest-ui#99d530ee2166840eb7d4a976cff4eabd0fa23aa8",
+    "@games-chest/ui": "github:walczynskir/games-chest-ui#0ee09dd318684011e3f46047c641f9b11128d64c",
     "playwright": "1.58.2"
   }
 }
