@@ -1,6 +1,6 @@
 export const themes = {
   sage: 'Klasyczny', garden: 'Ogród', tropics: 'Tropiki', beach: 'Plaża',
-  porcelain: 'Porcelana', ink: 'Atrament i papier', herbal: 'Szałwia', studio: 'Pracownia',
+  porcelain: 'Porcelana', ink: 'Atrament i papier', herbal: 'Szałwia', studio: 'Pracownia', aurora: 'Zorza',
   forma: 'Forma', energy: 'Energia', tangerine: 'Mandarynka', ukraine: 'Ukraina', 'night-sky': 'Granat',
   'orange-grove': 'Pomarańcze', copper: 'Miedź i patyna', 'starry-sky': 'Nocne niebo'
 };
