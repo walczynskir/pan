@@ -2,7 +2,7 @@ import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/s
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.0.0';
-import { bindSettingsDialog } from './shared-settings.js';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
@@ -330,6 +330,7 @@ function renderHistory() {
 }
 
 function render() {
+  gameSettings.render(prefs.language);
   closeMoveChoice();
   clearTimeout(timer);
   if (finishAtMoveLimit(game, prefs.moveLimit)) { recordResult(); save(); }
@@ -518,7 +519,11 @@ $('difficulty').onchange = event => updatePrefs({ difficulty: event.target.value
 $('finish-mode').onchange = event => updatePrefs({ finishInBackground: event.target.value === 'background' });
 $('move-limit').onchange = event => updatePrefs({ moveLimit: Number(event.target.value) });
 $('play-pace').onchange = event => updatePrefs({ pace: event.target.value });
-bindSettingsDialog($('settings'), $('settings-button'));
+const gameSettings = mountSettingsDialog($('settings'), {
+  opener: $('settings-button'),
+  restoreFocus: () => GamesChestToolbar.focus($('settings-button')),
+  onOpen: () => clearTimeout(timer),
+});
 function closeMoveChoice(restoreFocus = false) {
   if (!moveChoice) return;
   moveChoice = null;
@@ -702,9 +707,7 @@ pile.addEventListener('blur', () => finishPilePress(false));
 window.addEventListener('blur', () => finishPilePress(false));
 
 $('help-button').onclick = () => openDialog('help');
-$('settings-button').onclick = () => openDialog('settings');
 $('lock-avatar-editing').onchange = ({ target }) => updatePrefs({ avatarEditingLocked: target.checked });
-$('settings').addEventListener('close', () => GamesChestToolbar.focus($('settings-button')));
 $('help').addEventListener('close', () => GamesChestToolbar.focus($('help-button')));
 $('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
 function start() {
