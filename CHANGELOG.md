@@ -1,3 +1,7 @@
+## 1.9.5
+
+- Ustawienia korzystają ze wspólnego układu opcji Games Chest UI.
+
 ## 1.9.4
 
 - Aktywnego gracza wyróżnia wspólna obwódka portretu i romb w kolorach motywu.
