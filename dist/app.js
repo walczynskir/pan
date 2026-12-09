@@ -3,7 +3,7 @@ import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/s
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.0.0';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.30.1';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.31.1';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
