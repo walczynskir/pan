@@ -9,7 +9,7 @@
     "test:gallery": "node node_modules/@games-chest/ui/bin/game-ui.mjs test-gallery",
     "check:ui-latest": "node node_modules/@games-chest/ui/bin/game-ui.mjs latest"
   },
-  "version": "1.9.3",
+  "version": "1.9.4",
   "gamesChestUI": {
     "game": "pan",
     "site": "dist",
