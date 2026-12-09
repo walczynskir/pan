@@ -1,3 +1,4 @@
+import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
@@ -219,7 +220,9 @@ function handFan(hand, player) {
 }
 
 function renderAvatar(node, player, length) {
-  node.replaceChildren(avatarEditor.avatar(player));
+  if (!isFinished(game) && game.turn === player) node.setAttribute('aria-current', 'true');
+  else node.removeAttribute('aria-current');
+  node.replaceChildren(withPlayerTurnIndicator(avatarEditor.avatar(player)));
   const badge = document.createElement('span');
   badge.className = 'card-count';
   badge.setAttribute('role', 'img');
@@ -380,7 +383,6 @@ function render() {
     seat.className = 'seat';
     seat.classList.toggle('finished', !hand.length);
     seat.classList.toggle('pan-loser', game.loser === offset + 1);
-    seat.classList.toggle('current', !isFinished(game) && game.turn === offset + 1);
     const caption = document.createElement('div');
     caption.className = 'seat-caption';
     const name = document.createElement('strong');
@@ -402,7 +404,6 @@ function render() {
   renderAvatar($('your-avatar'), 0, orderedHand.length);
   const yourSeat = $('your-fan').closest('.seat');
   yourSeat.classList.toggle('finished', !orderedHand.length);
-  yourSeat.classList.toggle('current', turn);
   yourSeat.classList.toggle('pan-loser', game.loser === 0);
   $('your-fan').replaceChildren(handFan(orderedHand, 0));
   renderLastMove($('your-last-move'), 0);
