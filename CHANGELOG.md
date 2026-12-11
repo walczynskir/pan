@@ -1,3 +1,7 @@
+## 1.10.3
+
+- Ostrzeżenie o przerwaniu partii korzysta ze wspólnego układu i kolorów aktywnego motywu.
+
 ## 1.10.2
 
 - Wspólny HTML stopki z odnośnikami, tłumaczeniami i układem RTL.
