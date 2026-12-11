@@ -28,7 +28,7 @@ button { cursor: pointer; }
 button:disabled { opacity: .65; cursor: default; }
 button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .primary { background: var(--palette-primary-bg, var(--accent)); color: var(--palette-primary-ink, white); font-weight: 700; }
-main, .game-footer { width: min(100% - 20px, 760px); margin-inline: auto; }
+.gc-game-page { --gc-page-max-width: 780px; --gc-page-inline-inset: 10px; --gc-page-fullscreen-inset: 8px; --gc-page-fullscreen-gap: 0px; }
 .masthead {
   padding-block: 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px;
   align-items: center; border-block-end: 1px solid var(--line);
@@ -40,11 +40,6 @@ main, .game-footer { width: min(100% - 20px, 760px); margin-inline: auto; }
 .selectors { grid-column: 1 / -1; }
 .setup { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .setup select { width: 100%; min-width: 0; }
-main { padding-block: 10px; }
-#game-area {
-  inline-size: 100%;
-  padding-inline: max(10px, calc((100% - 760px) / 2));
-}
 @media (max-width: 410px) { .masthead { grid-template-columns: minmax(0,1fr) auto; } header:not([data-gc-game-header]) #contrast { font-size: .8rem; padding-inline: .4rem; max-inline-size: 126px; overflow-wrap: anywhere; } }
 .game { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 8px; }
 .felt {
@@ -343,16 +338,13 @@ dialog::backdrop { background: #101e1bb0; }
 .dialog-heading button { min-inline-size: 44px; font-size: 1.3rem; }
 .setup { margin-block-end: 12px; }
 #game-area.expanded {
-  position: fixed; inset: 0; width: 100%; overflow: auto; z-index: 5;
   background-color: var(--bg);
   background-image: inherit;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
-.expanded > :is(.game, .game-toolbar, #move-history) { max-width: 760px; margin-inline: auto; }
-.expanded #my-progress { display: none; }
+.expanded > :is(.game, .game-toolbar, #move-history) { inline-size: 100%; max-width: 760px; margin-inline: auto; }
 .game-footer { margin-block: 14px; }
 
 .pile-panel, #pile * { -webkit-tap-highlight-color: transparent; }
