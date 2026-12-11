@@ -583,6 +583,7 @@ $('undo').onclick = () => historyStep(past, future);
 $('redo').onclick = () => historyStep(future, past);
 $('fullscreen').onclick = () => {
   const expanded = $('game-area').classList.toggle('expanded');
+  document.body.toggleAttribute('data-gc-page-fullscreen', expanded);
   if (expanded) $('game-area').scrollTop = 0;
   render();
 };
