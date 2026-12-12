@@ -1,3 +1,7 @@
+## 1.10.7
+
+- Strona „Autorzy i licencje” pokazuje wspólną informację o źródle wbudowanych awatarów i dołączonej licencji MIT.
+
 ## 1.10.6
 
 - Strona „Autorzy i licencje” pokazuje wspólną informację o źródle flag w wyborze języka.
