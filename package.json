@@ -9,12 +9,12 @@
     "test:gallery": "node node_modules/@games-chest/ui/bin/game-ui.mjs test-gallery",
     "check:ui-latest": "node node_modules/@games-chest/ui/bin/game-ui.mjs latest"
   },
-  "version": "1.10.9",
+  "version": "1.10.10",
   "gamesChestUI": {
     "game": "pan",
     "site": "dist",
     "output": "dist/vendor/games-chest-ui",
-    "modules": "theme-gallery,contrast-control,game-toolbar,new-game-dialog,game-panel,game-header,pwa,welcome,settings,players,footer,game-page,credits-page,credits-notices,victory",
+    "modules": "theme-gallery,contrast-control,game-toolbar,new-game-dialog,game-panel,game-header,pwa,welcome,settings,players,footer,game-page,credits-page,credits-notices,victory,backup",
     "footer": {}
   },
   "devDependencies": {

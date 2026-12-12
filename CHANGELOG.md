@@ -1,3 +1,7 @@
+## 1.10.10
+
+- Kopie konfiguracji i postępów korzystają ze wspólnego modułu Games Chest UI.
+
 ## 1.10.9
 
 - Efekt zwycięstwa korzysta ze wspólnego modułu Games Chest UI.
