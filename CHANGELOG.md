@@ -1,3 +1,7 @@
+## 1.10.5
+
+- Strona „Autorzy i licencje” korzysta ze wspólnego układu i ustawień wyglądu gry.
+
 ## 1.10.4
 
 - Nagłówek, pasek postępów, belka i stopka korzystają ze wspólnego szablonu strony Games Chest.
