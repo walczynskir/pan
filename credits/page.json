@@ -1,5 +1,6 @@
 {
   "gameName": "Pan",
+  "sharedResources": ["theme-artwork"],
   "preferences": {
     "source": "games-chest-pan.profile.v1 prefs",
     "legacySage": true
