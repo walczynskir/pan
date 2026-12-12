@@ -1,3 +1,7 @@
+## 1.10.12
+
+- „Wprowadzenie do gry” przekazuje własne tłumaczenia do wspólnego modułu Games Chest UI.
+
 ## 1.10.11
 
 - Strona „Autorzy i licencje” korzysta ze stałych sekcji Games Chest UI. Odnośniki do zasad i pochodzenia ilustracji są opisane w języku gry.
