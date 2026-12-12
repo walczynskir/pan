@@ -1,3 +1,7 @@
+## 1.10.8
+
+- Strona „Autorzy i licencje” korzysta z pełnego szablonu biblioteki UI i zachowuje licencje oraz źródła tej gry.
+
 ## 1.10.7
 
 - Strona „Autorzy i licencje” pokazuje wspólną informację o źródle wbudowanych awatarów i dołączonej licencji MIT.

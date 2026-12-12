@@ -1,0 +1,7 @@
+{
+  "gameName": "Pan",
+  "preferences": {
+    "source": "games-chest-pan.profile.v1 prefs",
+    "legacySage": true
+  }
+}
