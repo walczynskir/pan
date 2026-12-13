@@ -57,3 +57,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły gry op
 - Kopie konfiguracji i postępów korzystają z modułu `backup` pakietu `@games-chest/ui`. Gra dostarcza adapter danych i zachowuje zgodność ze starszymi kopiami, bieżącą partię oraz historię ruchów.
 
 - Wprowadzenie podłącz przez `GamesChestWelcome.mount` z pakietu `@games-chest/ui`. Gra przekazuje tłumaczenia i akcje, zachowując istniejący identyfikator zapisu.
+
+- W module `progress-overview` pokazuj główny licznik z nazwą odpowiadającą jego znaczeniu, a dla gier z nagrodami 🎁 z liczbą odblokowanych i dostępnych nagród. Próg następnej nagrody jest widoczny w oknie „Moje postępy”. Gra przekazuje zapisane dane i własną treść.
