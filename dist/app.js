@@ -721,9 +721,15 @@ pile.addEventListener('click', event => {
 pile.addEventListener('blur', () => finishPilePress(false));
 window.addEventListener('blur', () => finishPilePress(false));
 
-$('help-button').onclick = () => openDialog('help');
+const renderHelp = GamesChestHelpDialog.mount($('help'), {
+  opener: $('help-button'),
+  beforeOpen: () => {
+    clearTimeout(timer);
+    renderHelp({ heading: t('Jak grać'), closeLabel: t('Zamknij') });
+  },
+  restoreFocus: () => GamesChestToolbar.focus($('help-button')),
+});
 $('lock-avatar-editing').onchange = ({ target }) => updatePrefs({ avatarEditingLocked: target.checked });
-$('help').addEventListener('close', () => GamesChestToolbar.focus($('help-button')));
 $('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
 function start() {
   game = deal(prefs);
