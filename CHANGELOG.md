@@ -1,3 +1,7 @@
+## 1.11.1
+
+- „Moje postępy” pokazują komunikat i licznik po odblokowaniu kompletu nagród.
+
 ## 1.11.0
 
 - „Moje postępy” korzystają ze wspólnego paska i okna Games Chest UI.
