@@ -76,7 +76,11 @@ function save() {
   $('save-note').textContent = saveFailed ? t('Nie udało się zapisać partii.') : '';
 }
 
-const reset = createStatisticsReset('games-chest-pan.statistics.v1', '#progress-dialog',
+const paintProgressOverview = GamesChestProgressOverview.mount({
+  trigger: $('my-progress'), dialog: $('progress-dialog'),
+  metricsList: $('progress-metrics'),
+});
+const reset = createStatisticsReset('games-chest-pan.statistics.v1', '#progress-dialog .gc-progress-overview__body',
   () => ({ ids: Object.keys(results) }), renderProgress);
 function rewardProgress(theme) {
   const { goal, wins } = rewards[theme];
@@ -112,15 +116,24 @@ function openGallery() {
 
 function renderProgress() {
   const data = reset.records(Object.entries(results));
-  const next = Object.keys(rewards).find(theme => !themeAvailable(theme));
+  const rewardIds = Object.keys(rewards);
+  const next = rewardIds.find(theme => !themeAvailable(theme));
   const reward = next ? { name: themeName(next), ...rewardProgress(next) } : null;
-  GamesChestProgressBar(prefs.language, data.length, reward, () => [
-    [t('Ukończone partie'), data.length],
-    [copy()[9], data.filter(([, outcome]) => outcome === 'win').length],
-    [t('Pozostałe miejsca'), data.filter(([, outcome]) => outcome === 'placed').length],
-    [copy()[10], data.filter(([, outcome]) => outcome === 'loss').length],
-    [t('Bez rozstrzygnięcia'), data.filter(([, outcome]) => outcome === 'unresolved').length]
-  ], true);
+  paintProgressOverview({
+    language: prefs.language,
+    primary: { kind: 'completed', count: data.length },
+    rewards: {
+      unlocked: rewardIds.filter(themeAvailable).length, total: rewardIds.length,
+      next: reward && { ...reward, detail: reward.wins ? copy()[9] : t('Ukończone partie') }
+    },
+    metrics: () => [
+      [t('Ukończone partie'), data.length],
+      [copy()[9], data.filter(([, outcome]) => outcome === 'win').length],
+      [t('Pozostałe miejsca'), data.filter(([, outcome]) => outcome === 'placed').length],
+      [copy()[10], data.filter(([, outcome]) => outcome === 'loss').length],
+      [t('Bez rozstrzygnięcia'), data.filter(([, outcome]) => outcome === 'unresolved').length]
+    ]
+  });
 }
 
 function cardView(card, interactive = false) {
