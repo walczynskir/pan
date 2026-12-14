@@ -731,7 +731,6 @@ const renderHelp = GamesChestHelpDialog.mount($('help'), {
   restoreFocus: () => GamesChestToolbar.focus($('help-button')),
 });
 $('lock-avatar-editing').onchange = ({ target }) => updatePrefs({ avatarEditingLocked: target.checked });
-$('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
 function start() {
   game = deal(prefs);
   id = newId();
