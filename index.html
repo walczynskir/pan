@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.25.1"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.58.1"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=0.56.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="games-chest-menu.css?v=1.8.3"><link rel="stylesheet" href="progress-bar.css?v=1.11.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=0.63.0"><link rel="stylesheet" href="progress-bar.css?v=1.11.0">
 <link rel="stylesheet" href="pan.css?v=1.11.4">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.26.1">
@@ -24,7 +24,7 @@
 <script defer src="statistics-reset.js"></script>
 <script defer src="preferences-strings.js"></script>
 <script defer src="vendor/games-chest-ui/shared-preferences.js"></script><script defer src="vendor/games-chest-ui/shared-progress-backup.js"></script>
-<script defer src="games-chest-menu.js?v=1.3.1" data-game="pan"></script><script defer src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
+<script defer src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="pan"></script><script defer src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
 <script type="module" src="app.js?v=1.11.6"></script>
@@ -44,9 +44,9 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/game-page.css?v=0.61.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/progress-overview.css?v=0.62.0">
 <script src="vendor/games-chest-ui/progress-overview.js?v=0.62.0"></script>
-<link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.62.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.63.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
-<script src="vendor/games-chest-ui/dialog-window.js?v=0.62.0"></script>
+<script src="vendor/games-chest-ui/dialog-window.js?v=0.63.0"></script>
 <script src="vendor/games-chest-ui/help-dialog.js"></script>
 </head><body class="gc-game-page" data-gc-page-scroll="main" data-gc-page-theme>
 <header data-gc-page-part="header" class="masthead gc-theme-header" data-gc-game-header><h1 data-gc-header-brand><img src="logo.svg?v=0.9.1" alt="" width="38" height="38"> Pan</h1>
@@ -94,14 +94,7 @@
 </section>
 <details id="move-history" hidden><summary data-t="Historia ruchów"></summary><p id="history-empty" data-t="Brak zapisanych ruchów"></p><ol id="history-list"></ol></details>
 <dialog id="theme-gallery"></dialog>
-<dialog id="game-picker" aria-labelledby="game-picker-title" translate="no">
-  <div class="game-picker-header">
-    <h2 id="game-picker-title">Inne gry</h2>
-    <form method="dialog"><button id="game-picker-close" type="submit" aria-label="Zamknij" autofocus class="gc-dialog-button gc-dialog-close">×</button></form>
-  </div>
-  <ul id="game-picker-list" aria-labelledby="game-picker-title"></ul>
-  <a class="all-games game-picker-link" href="https://games-chest.com/">Wszystkie gry</a>
-</dialog>
+<dialog id="game-picker" translate="no"></dialog>
 <dialog id="progress-dialog" aria-labelledby="progress-title">
 <dl id="progress-metrics"></dl></dialog>
 <dialog id="taken-dialog" aria-labelledby="taken-title">
@@ -216,7 +209,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.11.9</span>
+    <span id="footer-version" translate="no">v1.11.10</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
