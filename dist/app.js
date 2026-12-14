@@ -740,7 +740,7 @@ function start() {
   save();
   render();
 }
-const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'));
+const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { sharedWindow: true });
 function setup(showVariants, opener) {
   $('players').value = prefs.players;
   $('deck').value = prefs.lowestRank;

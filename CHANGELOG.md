@@ -1,3 +1,7 @@
+## 1.11.5
+
+- „Nowa gra” korzysta ze wspólnej bazy okien Games Chest UI i wyglądu aktywnego motywu.
+
 ## 1.11.4
 
 - Wspólny szablon Games Chest UI stosuje tło aktywnego motywu i dopasowuje ilustrację w zwykłym i pełnym ekranie.
