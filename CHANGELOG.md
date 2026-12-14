@@ -1,3 +1,7 @@
+## 1.11.4
+
+- Wspólny szablon Games Chest UI stosuje tło aktywnego motywu i dopasowuje ilustrację w zwykłym i pełnym ekranie.
+
 ## 1.11.1
 
 ## 1.11.3
