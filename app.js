@@ -3,7 +3,7 @@ import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/s
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.0.0';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.31.1';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
@@ -534,6 +534,7 @@ $('finish-mode').onchange = event => updatePrefs({ finishInBackground: event.tar
 $('move-limit').onchange = event => updatePrefs({ moveLimit: Number(event.target.value) });
 $('play-pace').onchange = event => updatePrefs({ pace: event.target.value });
 const gameSettings = mountSettingsDialog($('settings'), {
+  sharedWindow: true,
   opener: $('settings-button'),
   restoreFocus: () => GamesChestToolbar.focus($('settings-button')),
   onOpen: () => clearTimeout(timer),
