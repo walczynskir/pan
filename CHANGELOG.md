@@ -1,3 +1,7 @@
+## 1.11.15
+
+- Równa szerokość i wysokość przycisków w stopkach wspólnych okien.
+
 ## 1.11.14
 
 - Wspólny wygląd okien potwierdzających import kopii, reset statystyk.
