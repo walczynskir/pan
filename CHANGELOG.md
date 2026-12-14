@@ -1,3 +1,7 @@
+## 1.11.11
+
+- „Motywy” korzystają ze wspólnej bazy okien Games Chest UI. Galeria zachowuje neutralną paletę, kafelki i podglądy gry.
+
 ## 1.11.10
 
 - „Inne gry” korzystają ze wspólnej bazy okien i katalogu Games Chest UI, dostępnego także bez połączenia.
