@@ -2,6 +2,10 @@
 
 - „Nowa gra” korzysta ze wspólnej bazy okien Games Chest UI i wyglądu aktywnego motywu.
 
+## 1.11.7
+
+- Kontrola UI sprawdza odstęp między belką a panelem gry w mobilnym układzie, także z A+ i RTL.
+
 ## 1.11.6
 
 - Ustawienia korzystają ze wspólnej bazy okien i paska tytułowego w kolorach głównego przycisku motywu.
