@@ -235,7 +235,7 @@ function handFan(hand, player) {
 function renderAvatar(node, player, length) {
   if (!isFinished(game) && game.turn === player) node.setAttribute('aria-current', 'true');
   else node.removeAttribute('aria-current');
-  node.replaceChildren(withPlayerTurnIndicator(avatarEditor.avatar(player)));
+  node.replaceChildren(withPlayerTurnIndicator(avatarEditor.avatar(player), { minTouchTarget: true }));
   const badge = document.createElement('span');
   badge.className = 'card-count';
   badge.setAttribute('role', 'img');
@@ -346,6 +346,7 @@ function renderHistory() {
 }
 
 function render() {
+  const focusedAvatar = document.activeElement?.closest('#table .player-avatar-button');
   gameSettings.render(prefs.language);
   closeMoveChoice();
   clearTimeout(timer);
@@ -415,6 +416,7 @@ function render() {
   $('your-name').textContent = playerName(0);
   const orderedHand = game.hands[0].slice().sort(compareRanks);
   renderAvatar($('your-avatar'), 0, orderedHand.length);
+  if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
   const yourSeat = $('your-fan').closest('.seat');
   yourSeat.classList.toggle('finished', !orderedHand.length);
   yourSeat.classList.toggle('pan-loser', game.loser === 0);
