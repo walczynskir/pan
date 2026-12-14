@@ -1,3 +1,7 @@
+## 1.11.14
+
+- Wspólny wygląd okien potwierdzających import kopii, reset statystyk.
+
 ## 1.11.13
 
 - Wspólny edytor awatara i pola dotykowe co najmniej 44 × 44 px przy zachowanych rozmiarach portretów.

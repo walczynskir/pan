@@ -806,6 +806,7 @@ $('export').onclick = () => {
   } catch { $('backup-status').textContent = preferencesTransferStrings[prefs.language][13]; }
 };
 $('import').onclick = () => $('backup-file').click();
+const openImportConfirmation = GamesChestDialogWindow.mountConfirmation($('confirm-import'));
 let pending;
 $('backup-file').onchange = async event => {
   const file = event.target.files[0];
@@ -814,21 +815,21 @@ $('backup-file').onchange = async event => {
   try {
     if (file.size > GamesChestBackup.maxBytes) throw new Error('size');
     pending = parseBackup(await file.text());
-    $('import-title').textContent = copy()[5];
-    $('import-note').textContent = copy()[6];
-    $('restore').textContent = copy()[8];
-    openDialog('confirm-import');
+    const labels = copy();
+    $('import-note').textContent = labels[6];
+    $('restore').textContent = labels[8];
+    clearTimeout(timer);
+    openImportConfirmation({ opener: $('import'), heading: labels[5], closeLabel: t('Zamknij') });
   } catch { $('backup-status').textContent = preferencesTransferStrings[prefs.language][8]; }
 };
 $('confirm-import').addEventListener('close', () => {
-  if ($('confirm-import').returnValue === 'restore' && pending) {
+  if ($('confirm-import').returnValue === 'confirm' && pending) {
     results = { ...pending.progress.results, ...results };
     const config = pending.preferences;
     updatePrefs({ ...config, theme: themeAvailable(config.theme) ? config.theme : prefs.theme });
     $('backup-status').textContent = saveFailed ? preferencesTransferStrings[prefs.language][12] : copy()[4];
   }
   pending = null;
-  $('confirm-import').returnValue = '';
 });
 save();
 render();
