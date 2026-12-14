@@ -2,6 +2,10 @@
 
 - „Nowa gra” korzysta ze wspólnej bazy okien Games Chest UI i wyglądu aktywnego motywu.
 
+## 1.11.9
+
+- „Moje postępy” korzystają ze wspólnego nagłówka, przewijania i przycisku zamykania Games Chest UI.
+
 ## 1.11.8
 
 - Kontrola UI sprawdza wspólne odstępy 12 px nad i pod belką gry.
