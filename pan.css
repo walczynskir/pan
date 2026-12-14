@@ -337,13 +337,6 @@ dialog::backdrop { background: #101e1bb0; }
 .dialog-heading h2 { margin: 0; font-size: 1.3rem; }
 .dialog-heading button { min-inline-size: 44px; font-size: 1.3rem; }
 .setup { margin-block-end: 12px; }
-#game-area.expanded {
-  background-color: var(--bg);
-  background-image: inherit;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
 .expanded > :is(.game, .game-toolbar, #move-history) { inline-size: 100%; max-width: 760px; margin-inline: auto; }
 .game-footer { margin-block: 14px; }
 
