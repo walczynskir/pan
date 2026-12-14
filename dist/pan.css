@@ -90,21 +90,24 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
   text-align: center; color: #fff; font-size: .81rem;
 }
 .seat-avatar {
+  --gc-player-avatar-size: calc(var(--avatar-size) - 2px);
+  --gc-player-avatar-paper: transparent;
+  --gc-player-avatar-ink: #fff;
   grid-area: avatar; position: relative; display: grid; place-items: center;
   inline-size: var(--avatar-size); block-size: var(--avatar-size); border-radius: 50%;
   border: 1px solid var(--table-line); background: var(--table-panel); color: #fff;
   font-size: 1.07rem; font-weight: 750; isolation: isolate;
 }
-.seat-avatar > .gc-player-turn-avatar { inline-size: 100%; block-size: 100%; }
 #table .seat.finished:not(.pan-loser) .seat-avatar {
   background: var(--table-finished);
   outline: 2px dashed var(--table-line);
   outline-offset: 2px;
 }
-.seat.finished:not(.pan-loser) :is(.player-avatar-button, .player-avatar-static) > :not(.player-avatar-pencil) {
+.seat.finished:not(.pan-loser) :is(.gc-player-avatar-face, .player-avatar-static) > :not(.player-avatar-pencil) {
   opacity: .55;
 }
 #table .seat.pan-loser .seat-avatar {
+  --gc-player-avatar-size: calc(var(--avatar-size) - 4px);
   background: #781c32; color: #fff;
   border: 2px solid #ffb2be;
   outline: 2px solid #ac2944; outline-offset: 2px;
@@ -355,11 +358,6 @@ dialog::backdrop { background: #101e1bb0; }
 #move-history summary { cursor: pointer; font-weight: 700; }
 #history-list { margin-block: 6px 0; padding: 0; list-style: none; }
 #history-list li { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-block-start: 1px solid var(--line); padding: 5px; }
-#player-name-input {
-  display: block; inline-size: 100%; min-block-size: 44px; margin-block: 4px 12px;
-  color: inherit; background: var(--paper); border: 1px solid var(--line);
-  border-radius: 6px; font: inherit; padding-inline: 8px;
-}
 .edit-name {
   position: relative; flex: none; inline-size: 23px; min-block-size: 22px;
   padding: 0; border: 0; background: transparent; color: inherit; line-height: 1;
@@ -430,11 +428,8 @@ dialog::backdrop { background: #101e1bb0; }
 }
 
 
-.seat-avatar :is(.player-avatar-button, .player-avatar-static) {
-  inline-size: 100%; block-size: 100%; min-block-size: 0;
-  border: 0; background: transparent; color: inherit; font: inherit;
-  pointer-events: auto;
-}
+.seat-avatar .player-avatar-button { pointer-events: auto; }
+.seat-avatar :is(.gc-player-avatar-face, .player-avatar-static) { border: 0; }
 .seat-avatar .player-avatar-pencil {
   inset-inline: -4px auto;
   inset-block: -1px auto;

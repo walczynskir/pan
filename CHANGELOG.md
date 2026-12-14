@@ -1,3 +1,7 @@
+## 1.11.13
+
+- Wspólny edytor awatara i pola dotykowe co najmniej 44 × 44 px przy zachowanych rozmiarach portretów.
+
 ## 1.11.12
 
 - „Wprowadzenie do gry” korzysta ze wspólnego nagłówka, przewijanej treści i stopki Games Chest UI.
