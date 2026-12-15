@@ -336,9 +336,6 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 :root[data-theme="contrast"] :is(#move-choices, .quartet-shortcut) { --draw-bubble: #111; --draw-edge: #fff; }
 dialog { width: min(460px, calc(100% - 24px)); max-block-size: 88dvh; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); padding: 16px; }
 dialog::backdrop { background: #101e1bb0; }
-.dialog-heading { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-block-end: 12px; }
-.dialog-heading h2 { margin: 0; font-size: 1.3rem; }
-.dialog-heading button { min-inline-size: 44px; font-size: 1.3rem; }
 .setup { margin-block-end: 12px; }
 .expanded > :is(.game, .game-toolbar, #move-history) { inline-size: 100%; max-width: 760px; margin-inline: auto; }
 .game-footer { margin-block: 14px; }

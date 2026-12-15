@@ -1,3 +1,7 @@
+## 1.11.17
+
+- Podgląd wziętych kart korzysta ze wspólnego okna.
+
 ## 1.11.16
 
 - Galeria motywów ma wspólny kadr stołu, wyższy pas koloru i czytelniejsze przykładowe karty.
