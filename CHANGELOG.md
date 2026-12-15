@@ -1,3 +1,7 @@
+## 1.11.16
+
+- Galeria motywów ma wspólny kadr stołu, wyższy pas koloru i czytelniejsze przykładowe karty.
+
 ## 1.11.15
 
 - Równa szerokość i wysokość przycisków w stopkach wspólnych okien.

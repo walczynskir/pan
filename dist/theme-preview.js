@@ -24,7 +24,10 @@ function seat() {
   return player;
 }
 
-const table = element('main', 'felt gc-theme-table gc-theme-scene-table');
+const scene = element('main', 'gc-theme-preview-scene');
+scene.dataset.gcPalette = document.documentElement.dataset.gcPalette;
+scene.inert = true;
+const table = element('div', 'preview-table gc-theme-panel');
 const opponents = element('div', 'preview-opponents');
 opponents.append(seat(), seat(), seat());
 const pile = element('div', 'pile-panel gc-theme-panel gc-theme-felt');
@@ -33,4 +36,5 @@ const hand = element('div', 'preview-hand');
 hand.append(...['9♣', '10♦', 'J♠', 'K♣', 'A♥'].map(card =>
   element('span', 'playing-card' + ('♦♥'.includes(card.at(-1)) ? ' red' : ''), card)));
 table.append(opponents, pile, hand);
-document.body.append(table);
+scene.append(table);
+document.body.append(scene);

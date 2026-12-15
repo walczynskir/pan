@@ -109,7 +109,7 @@ function openGallery() {
       };
     }),
     featured: featuredThemes, current: prefs.theme, trigger: $('theme'),
-    preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.6.5', label),
+    preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.11.16', label),
     choose: id => updatePrefs({ theme: id }), onClose: scheduleComputer
   });
 }
