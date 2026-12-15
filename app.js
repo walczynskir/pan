@@ -287,13 +287,17 @@ let takenPlayer;
 
 function showTakenCards(player, cards) {
   takenPlayer = player;
-  $('taken-title').textContent = playerName(player) + ' · ' + t('Wzięte karty') + ' · ' + cards.length;
+  takenWindow.render({
+    heading: playerName(player) + ' · ' + t('Wzięte karty') + ' · ' + cards.length,
+    closeLabel: t('Zamknij'),
+  });
   $('taken-list').replaceChildren(...cards.map(card => {
     const item = document.createElement('li');
     item.append(cardView(card));
     return item;
   }));
-  openDialog('taken-dialog');
+  clearTimeout(timer);
+  takenWindow.open();
 }
 
 function cornerCard(card, interactive = false) {
@@ -617,11 +621,14 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !document.querySelector('dialog[open]') && $('game-area').classList.contains('expanded')) $('fullscreen').click();
 });
 
-function openDialog(dialog) { clearTimeout(timer); $(dialog).showModal(); }
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', render);
-$('taken-dialog').addEventListener('close', () => {
-  const seat = takenPlayer === 0 ? $('your-last-move') : $('opponents').children[takenPlayer - 1];
-  seat?.querySelector('.taken-label')?.focus({ preventScroll: true });
+const takenWindow = GamesChestDialogWindow.mount($('taken-dialog'), {
+  accentHeader: true,
+  headingId: 'taken-title',
+  restoreFocus() {
+    const seat = takenPlayer === 0 ? $('your-last-move') : $('opponents').children[takenPlayer - 1];
+    seat?.querySelector('.taken-label')?.focus({ preventScroll: true });
+  },
 });
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => button.closest('dialog').close();
 const pile = $('pile');
