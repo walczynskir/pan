@@ -819,15 +819,21 @@ $('backup-file').onchange = async event => {
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
+  const status = $('backup-status');
+  status.textContent = '';
   try {
     if (file.size > GamesChestBackup.maxBytes) throw new Error('size');
-    pending = parseBackup(await file.text());
+    let text;
+    try { text = await file.text(); } catch { throw Object.assign(new Error(), { code: 'read' }); }
+    pending = parseBackup(text);
     const labels = copy();
     $('import-note').textContent = labels[6];
     $('restore').textContent = labels[8];
     clearTimeout(timer);
     openImportConfirmation({ opener: $('import'), heading: labels[5], closeLabel: t('Zamknij') });
-  } catch { $('backup-status').textContent = preferencesTransferStrings[prefs.language][8]; }
+  } catch (error) {
+    status.textContent = preferencesTransferStrings[prefs.language][({ game: 9, version: 10, read: 11 })[error.code] ?? 8];
+  }
 };
 $('confirm-import').addEventListener('close', () => {
   if ($('confirm-import').returnValue === 'confirm' && pending) {
