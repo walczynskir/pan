@@ -1,3 +1,7 @@
+## 1.11.18
+
+- Import rozróżnia kopię innej gry, nieobsługiwaną wersję i niepoprawny plik.
+
 ## 1.11.17
 
 - Podgląd wziętych kart korzysta ze wspólnego okna.
