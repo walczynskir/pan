@@ -1,8 +1,10 @@
-import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js';
+import { renderCardPile } from './vendor/games-chest-ui/card-pile.js';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=1.0.0';
+import { text } from './pan-copy.js?v=1.12.0';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
@@ -25,7 +27,7 @@ const paces = {
   slow: { move: 1200, take: 2400 }
 };
 const moveLimits = [300, 600, 0];
-const defaults = { finishInBackground: true, moveLimit: 300, difficulty: 'medium', pace: 'normal', showMoveHistory: false, avatarEditingLocked: false, names: ['', '', '', ''], language: 'pl', theme: 'sage', contrast: false, large: false, undo: false, players: 4, lowestRank: 9 };
+const defaults = { handLayout: 'fan', finishInBackground: true, moveLimit: 300, difficulty: 'medium', pace: 'normal', showMoveHistory: false, avatarEditingLocked: false, names: ['', '', '', ''], language: 'pl', theme: 'sage', contrast: false, large: false, undo: false, players: 4, lowestRank: 9 };
 const profile = read(profileKey, {});
 let prefs = { ...defaults, ...profile.prefs };
 let results = profile.results ?? {};
@@ -109,7 +111,7 @@ function openGallery() {
       };
     }),
     featured: featuredThemes, current: prefs.theme, trigger: $('theme'),
-    preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.11.16', label),
+    preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.12.0', label),
     choose: id => updatePrefs({ theme: id }), onClose: scheduleComputer
   });
 }
@@ -136,18 +138,16 @@ function renderProgress() {
   });
 }
 
-function cardView(card, interactive = false) {
-  const node = document.createElement(interactive ? 'button' : 'span');
-  if (interactive) node.type = 'button';
-  else node.setAttribute('role', 'img');
-  node.className = 'playing-card';
-  const suit = card.at(-1);
-  node.classList.toggle('red', suit === '♥' || suit === '♦');
-  const index = rankIndex(card);
-  const value = rankLabel(index + 7, prefs.language);
-  node.textContent = value + suit;
-  node.setAttribute('aria-label', (index >= 4 ? t(ranks[index - 4]) : value) + ', ' + t(suitNames[suit]));
-  return node;
+function cardData(id) {
+  const suit = id.at(-1);
+  const position = rankIndex(id);
+  const index = rankLabel(position + 7, prefs.language);
+  const label = (position >= 4 ? t(ranks[position - 4]) : index) + ', ' + t(suitNames[suit]);
+  return { id, suit, index, rank: id.slice(0, -1), label };
+}
+
+function cardView(id) {
+  return GamesChestPlayingCard.face(cardData(id), 'mini');
 }
 
 function humanWon() {
@@ -197,7 +197,7 @@ function transact(move, human, source, paint = true) {
 function computerMove(paint = true) {
   const choice = chooseComputerMove(game, prefs.difficulty);
   const { cards, all } = choice;
-  const source = paint ? $('opponents').children[game.turn - 1]?.querySelector('.mini-back') : null;
+  const source = paint ? $('table-players').children[game.turn]?.querySelector('.gc-card-table__back') : null;
   return transact(() => {
     const moved = cards ? play(game, cards) : takeCards(game, all);
     if (moved) recordComputerChoice(game, choice);
@@ -215,72 +215,47 @@ function computerBatch() {
   else scheduleComputer();
 }
 
-function handFan(hand, player) {
-  const faceUp = player === 0;
-  const fan = document.createElement('span');
-  fan.className = 'hand-fan';
-  fan.setAttribute('aria-hidden', 'true');
-  const gaps = Math.max(1, hand.length - 1);
-  const angle = Math.min(2.5, 30 / gaps);
-  fan.style.setProperty('--fan-step', Math.min(faceUp ? 3 : 1.7, 32 / gaps) + 'px');
-  hand.forEach((card, index) => {
-    const tile = faceUp ? cardView(card) : document.createElement('i');
-    if (!faceUp) tile.className = 'mini-back';
-    tile.style.setProperty('--angle', (index - (hand.length - 1) / 2) * angle + 'deg');
-    fan.append(tile);
-  });
-  return fan;
+const places = {
+  2: ['south', 'north'],
+  3: ['south', 'west', 'east'],
+  4: ['south', 'west', 'north', 'east']
+};
+
+function lastAction(player) {
+  const move = game.lastMoves?.[player] ?? (game.lastMove?.player === player ? game.lastMove : null);
+  if (!move || !showLastPlay(game, player)) return;
+  if (move.cards?.length) {
+    const { index, suit } = cardData(move.cards.at(-1));
+    return { type: 'card', label: move.cards.length > 1 ? move.cards.length + '×' + index : index + suit, suit };
+  }
+  const action = { type: 'pass', label: '+' + move.take };
+  if (move.takenCards?.length) {
+    action.inspectLabel = playerName(player) + ' · ' + t('Pokaż dobrane karty') + ' · ' + move.take;
+    action.onInspect = () => showTakenCards(player, move.takenCards.slice().sort(compareRanks));
+  }
+  return action;
 }
 
-function renderAvatar(node, player, length) {
-  if (!isFinished(game) && game.turn === player) node.setAttribute('aria-current', 'true');
-  else node.removeAttribute('aria-current');
-  node.replaceChildren(withPlayerTurnIndicator(avatarEditor.avatar(player), { minTouchTarget: true }));
-  const badge = document.createElement('span');
-  badge.className = 'card-count';
-  badge.setAttribute('role', 'img');
+function renderSeat(hand, player) {
   const place = game.winner === player ? 1 : completionOrder(game).indexOf(player) + 1;
   const loser = game.loser === player;
-  badge.classList.toggle('remaining-cards', !loser && length > 0);
-  const label = loser ? 'Pan' : length ? t('Karty: {count}').replace('{count}', length) :
+  const valueLabel = loser ? 'Pan' : hand.length ? t('Karty: {count}').replace('{count}', hand.length) :
     place ? t('Miejsce {place}').replace('{place}', place) : t('Bez kart');
-  badge.textContent = loser ? 'Pan' : length || (['🥇', '🥈', '🥉'][place - 1] ?? '–');
-  badge.setAttribute('aria-label', label);
-  badge.title = label;
-  if (loser) badge.classList.add('pan-loser-label');
-  node.append(badge);
+  const seat = createCardTableSeat({
+    place: places[game.hands.length][player], name: playerName(player), avatar: avatarEditor.avatar(player),
+    active: !isFinished(game) && game.turn === player,
+    cards: player ? Math.min(hand.length, 7) : 0, move: lastAction(player),
+    showCount: !!hand.length && !loser, valueLabel,
+    value: loser ? 'Pan' : hand.length || (['🥇', '🥈', '🥉'][place - 1] ?? '–')
+  });
+  if (loser) seat.classList.add('pan-loser');
+  return seat;
 }
 
-function renderLastMove(node, player) {
-  const move = game.lastMoves?.[player] ?? (game.lastMove?.player === player ? game.lastMove : null);
-  node.replaceChildren();
-  if (!move || !showLastPlay(game, player)) return;
-  node.title = t('Ostatni ruch');
-  renderMove(node, move, player);
-}
-
-function renderMove(node, move, player) {
-  if (move.cards) {
-    node.append(...move.cards.map(card => cardView(card)));
-    return;
-  }
+function renderMove(node, move) {
+  if (move.cards) return node.append(...move.cards.map(cardView));
   const cards = (move.takenCards ?? []).slice().sort(compareRanks);
-  const expandable = player !== undefined && cards.length > 3;
-  const label = document.createElement(expandable ? 'button' : 'span');
-  label.textContent = t('Wzięte karty') + ' · ' + move.take;
-  label.className = 'taken-label';
-  if (expandable) {
-    label.type = 'button';
-    label.setAttribute('aria-haspopup', 'dialog');
-    label.setAttribute('aria-controls', 'taken-dialog');
-    const count = move.take;
-    const pattern = prefs.language === 'pl' && new Intl.PluralRules('pl').select(count) === 'few'
-      ? 'Wziął {count} karty' : 'Wziął {count} kart';
-    label.textContent = t(pattern).replace('{count}', count);
-    label.setAttribute('aria-label', playerName(player) + ' · ' + label.textContent + ' · ' + t('Pokaż dobrane karty'));
-    label.onclick = () => showTakenCards(player, cards);
-  }
-  node.append(label, ...(expandable ? cards.slice(0, 3) : cards).map(card => cardView(card)));
+  node.append(t('Wzięte karty') + ' · ' + move.take, ...cards.map(cardView));
 }
 
 let takenPlayer;
@@ -300,45 +275,42 @@ function showTakenCards(player, cards) {
   takenWindow.open();
 }
 
-function cornerCard(card, interactive = false) {
-  const node = cardView(card, interactive);
-  const rank = document.createElement('span');
-  const suit = document.createElement('span');
-  rank.textContent = node.textContent.slice(0, -1);
-  suit.textContent = card.at(-1);
-  node.replaceChildren(rank, suit);
-  return node;
-}
-
 function renderPile(canDraw) {
-  const last = game.lastMove?.cards ?? [];
-  const visible = game.pile.length ? game.pile : [game.openingCard];
-  const cards = visible.map(card => {
-    const node = cornerCard(card);
-    node.classList.add('table-card');
-    if (last.includes(card)) node.classList.add('just-played');
-    return node;
-  });
-  $('pile-cards').replaceChildren(...cards);
-  $('pile').parentElement.style.setProperty('--pile-half-width', (36 + visible.length - 1) / 2 + 'px');
-  $('pile').disabled = !game.pile.length;
-  $('pile').classList.toggle('waiting', !game.pile.length);
-  const caption = t('Karty na stosie') + ' · ' + game.pile.length;
-  $('pile-count').textContent = caption;
-  $('pile-cue').hidden = !canDraw;
-  $('pile-cue').textContent = t('Dotknij kart, aby dobrać') + ' · ' + game.pile.length;
-  $('pile').setAttribute('aria-label', canDraw ? caption + ' · ' + t('Dotknij kart, aby dobrać') : caption);
+  const count = game.pile.length;
+  $('deck-info').textContent = t('Talia') + ' · ' + (count + game.hands.reduce((n, hand) => n + hand.length, 0));
+  $('pile-count').textContent = t('Karty na stosie') + ' · ' + count;
+  $('draw').disabled = !canDraw;
+  $('expand-pile').disabled = pile.disabled = !count;
+  displayPile(false);
+  const last = game.lastMove?.cards?.length ?? 0;
+  if (last) for (const layer of [...$('pile-cards').children].slice(-last)) layer.classList.add('just-played');
 }
 
+function displayPile(open) {
+  const cards = (game.pile.length ? game.pile : [game.openingCard ?? '9♥']).map(cardData);
+  renderCardPile(pile, cards, open);
+  $('expand-pile').setAttribute('aria-expanded', String(open));
+  $('expand-pile').textContent = t(open ? 'Zwiń stos' : 'Rozłóż stos');
+  const info = open ? cards.map(card => card.label).join(' · ') :
+    cards.at(-1).label + ($('draw').disabled ? '' : ' · ' + t('Dotknij kart, aby dobrać'));
+  pile.setAttribute('aria-label', $('pile-count').textContent + ' · ' + info);
+}
+
+const historyPanel = mountHistoryPanel($('move-history'), { layout: $('game-area') });
 function renderHistory() {
-  const history = $('move-history');
-  history.hidden = !prefs.showMoveHistory;
-  if (history.hidden) history.open = false;
-  if (!history.open) return;
+  const root = $('move-history');
+  root.hidden = !prefs.showMoveHistory;
+  root.toggleAttribute('data-gc-history-joined', !root.hidden);
+  if (root.hidden) return historyPanel.reset();
+  historyPanel.update('history-panel', paintMoves);
+}
+
+function paintMoves() {
   const moves = game.moves ?? (game.lastMove ? [game.lastMove] : []);
   $('history-empty').hidden = moves.length > 0;
-  $('history-list').replaceChildren(...moves.slice().reverse().map(move => {
+  $('history-list').replaceChildren(...moves.slice().reverse().map((move, i) => {
     const entry = document.createElement('li');
+    entry.dataset.gcHistoryAnchor = moves.length - i;
     const name = document.createElement('bdi');
     name.textContent = playerName(move.player);
     const detail = document.createElement('span');
@@ -361,6 +333,7 @@ function render() {
   if (!themeAvailable(prefs.theme)) prefs.theme = defaults.theme;
   applyTheme(root, prefs.theme, prefs.contrast);
   root.classList.toggle('large', prefs.large);
+  root.classList.toggle('larger', prefs.large);
   for (const node of document.querySelectorAll('[data-t]')) node.textContent = t(node.dataset.t);
   for (const node of document.querySelectorAll('[data-label]')) {
     node.setAttribute('aria-label', t(node.dataset.label));
@@ -370,6 +343,7 @@ function render() {
   $('contrast').setAttribute('aria-label', t('Wysoki kontrast'));
   $('contrast').setAttribute('aria-pressed', prefs.contrast);
   $('large').checked = prefs.large;
+  $('two-rows').checked = prefs.handLayout === 'rows';
   $('show-history').checked = prefs.undo;
   $('show-move-history').checked = prefs.showMoveHistory;
   $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
@@ -396,36 +370,10 @@ function render() {
   refreshToolbar();
   const turn = !isFinished(game) && game.turn === 0;
   const { plays, take } = legalMoves(game);
-  $('opponents').replaceChildren(...game.hands.slice(1).map((hand, offset) => {
-    const seat = document.createElement('div');
-    seat.className = 'seat';
-    seat.classList.toggle('finished', !hand.length);
-    seat.classList.toggle('pan-loser', game.loser === offset + 1);
-    const caption = document.createElement('div');
-    caption.className = 'seat-caption';
-    const name = document.createElement('strong');
-    name.dir = 'auto';
-    name.textContent = playerName(offset + 1);
-    const avatar = document.createElement('div');
-    avatar.className = 'seat-avatar gc-theme-panel';
-    renderAvatar(avatar, offset + 1, hand.length);
-    const move = document.createElement('div');
-    move.className = 'last-move';
-    renderLastMove(move, offset + 1);
-    caption.append(name);
-    seat.append(avatar, caption, handFan(hand, offset + 1), move);
-    return seat;
-  }));
+  $('table-players').replaceChildren(...game.hands.map(renderSeat));
   renderPile(turn && take > 0);
-  $('your-name').textContent = playerName(0);
   const orderedHand = game.hands[0].slice().sort(compareRanks);
-  renderAvatar($('your-avatar'), 0, orderedHand.length);
   if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
-  const yourSeat = $('your-fan').closest('.seat');
-  yourSeat.classList.toggle('finished', !orderedHand.length);
-  yourSeat.classList.toggle('pan-loser', game.loser === 0);
-  $('your-fan').replaceChildren(handFan(orderedHand, 0));
-  renderLastMove($('your-last-move'), 0);
   renderHistory();
   const hint = !game.pile.length ? 'Zagraj kartę otwarcia' : !plays.length ? 'Weź karty ze stosu' : 'Kliknij kartę poniżej stołu, aby ją zagrać.';
   let status = turn ? t(hint) : t('Gra {player}').replace('{player}', playerName(game.turn));
@@ -452,20 +400,16 @@ function focusGameAction() {
 
 function renderPlayableHand(cards, plays, turn) {
   const row = $('hand');
-  const half = (cards.length - 1) / 2;
   const legal = new Set(plays.filter(choice => choice.length === 1).flat());
   const sets = turn ? plays.filter(choice => choice.length > 1) : [];
   const shortcuts = $('quartet-shortcuts');
   shortcuts.hidden = !sets.length;
-  shortcuts.replaceChildren(...sets.map((group, index) => {
+  shortcuts.replaceChildren(...sets.map(group => {
     const control = document.createElement('button');
     control.type = 'button';
     control.className = 'quartet-shortcut';
     const rank = rankLabel(rankIndex(group[0]) + 7, prefs.language);
     control.textContent = group.length + '× ' + rank;
-    const center = group.reduce((sum, card) => sum + cards.indexOf(card), 0) / group.length;
-    control.style.setProperty('--group-offset', center - half);
-    control.style.setProperty('--group-row', index % 2);
     control.setAttribute('aria-label', t(group.length === 3 ? 'Zagraj trzy' : 'Zagraj cztery') + ' · ' + rank);
     control.onclick = () => {
       closeMoveChoice();
@@ -473,21 +417,17 @@ function renderPlayableHand(cards, plays, turn) {
     };
     return control;
   }));
-  row.parentElement.style.setProperty('--gaps', Math.max(1, cards.length - 1));
-  shortcuts.classList.toggle('staggered', cards.length > 16 && sets.length > 1);
-  row.classList.toggle('empty-hand', !cards.length);
-  row.classList.toggle('dense-hand', cards.length > 16);
-  row.classList.toggle('packed-hand', cards.length > 23);
-  row.replaceChildren(...cards.map((card, index) => {
-    const control = cornerCard(card, true);
-    control.style.setProperty('--drop', 9 * ((index - half) / Math.max(1, half)) ** 2 + 'px');
-    control.disabled = !turn || !legal.has(card);
-    control.onclick = () => {
+  $('actions').hidden = row.hidden = isFinished(game);
+  GamesChestCardHand.render(row, cards.map(id => ({
+    ...cardData(id), disabled: !turn || !legal.has(id)
+  })), {
+    layout: cards.length > 16 ? 'rows' : prefs.handLayout,
+    onChoose(id) {
+      const control = [...row.querySelectorAll('button')].find(button => button.dataset.card === id);
       closeMoveChoice();
-      if (transact(() => play(game, [card]), true, control)) focusGameAction();
-    };
-    return control;
-  }));
+      if (transact(() => play(game, [id]), true, control)) focusGameAction();
+    }
+  });
 }
 
 function renderResultPlayer(row, player, label) {
@@ -533,7 +473,7 @@ const updateThemeTrigger = GamesChestThemeGallery.mountTrigger($('theme'), { dia
 $('contrast').onclick = () => updatePrefs({ contrast: !prefs.contrast });
 $('large').onchange = event => updatePrefs({ large: event.target.checked });
 $('show-history').onchange = event => updatePrefs({ undo: event.target.checked });
-$('move-history').addEventListener('toggle', renderHistory);
+$('two-rows').onchange = e => updatePrefs({ handLayout: e.target.checked ? 'rows' : 'fan' });
 $('show-move-history').onchange = event => updatePrefs({ showMoveHistory: event.target.checked });
 $('difficulty').onchange = event => updatePrefs({ difficulty: event.target.value });
 $('finish-mode').onchange = event => updatePrefs({ finishInBackground: event.target.value === 'background' });
@@ -608,7 +548,7 @@ $('fullscreen').onclick = () => {
   render();
 };
 document.addEventListener('keydown', event => {
-  if (event.defaultPrevented) return;
+  if (event.defaultPrevented || historyPanel.active) return;
   if (event.key === 'Escape' && moveChoice) {
     event.preventDefault();
     closeMoveChoice(true);
@@ -616,6 +556,7 @@ document.addEventListener('keydown', event => {
   }
   if (event.key === 'Escape' && (pilePress || !$('pile-preview').hidden)) {
     finishPilePress(false);
+    hidePile();
     return;
   }
   if (event.key === 'Escape' && !document.querySelector('dialog[open]') && $('game-area').classList.contains('expanded')) $('fullscreen').click();
@@ -626,8 +567,7 @@ const takenWindow = GamesChestDialogWindow.mount($('taken-dialog'), {
   accentHeader: true,
   headingId: 'taken-title',
   restoreFocus() {
-    const seat = takenPlayer === 0 ? $('your-last-move') : $('opponents').children[takenPlayer - 1];
-    seat?.querySelector('.taken-label')?.focus({ preventScroll: true });
+    $('table-players').children[takenPlayer]?.querySelector('button.gc-player-seat__status')?.focus({ preventScroll: true });
   },
 });
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => button.closest('dialog').close();
@@ -639,33 +579,23 @@ let pilePointerClick;
 function showPile() {
   if (pile.disabled || !pilePreview.hidden) return;
   clearTimeout(timer);
-  pilePreview.replaceChildren(...game.pile.slice().sort(compareRanks).map(card => {
-    const item = document.createElement('li');
-    const face = cornerCard(card);
-    face.classList.add('table-card');
-    item.append(face);
-    return item;
-  }));
-  const cards = $('pile-cards').getBoundingClientRect();
-  const panel = pilePreview.offsetParent ?? pile.parentElement;
-  const origin = panel.getBoundingClientRect().top + panel.clientTop;
-  pilePreview.style.setProperty('--pile-preview-center', (cards.top + cards.height / 2 - origin) + 'px');
-  pilePreview.hidden = false;
-  pile.setAttribute('aria-expanded', 'true');
+  displayPile(true);
 }
 
 function hidePile() {
   if (pilePreview.hidden) return;
-  pilePreview.hidden = true;
-  pile.setAttribute('aria-expanded', 'false');
+  displayPile(false);
   scheduleComputer();
 }
+
+$('expand-pile').onclick = () => pilePreview.hidden ? showPile() : hidePile();
+$('draw').onclick = () => { hidePile(); drawFromPile(); };
 
 function startPilePress(details) {
   if (pilePress || pile.disabled) return;
   clearTimeout(timer);
   pilePress = details;
-  if (!$('pile-cue').hidden) pilePress.delay = setTimeout(showPile, 240);
+  if (!$('draw').disabled) pilePress.delay = setTimeout(showPile, 240);
   else showPile();
 }
 
@@ -681,7 +611,7 @@ function finishPilePress(activate) {
   }
 }
 
-const pileTable = pile.closest('.pile-panel');
+const pileTable = pile.closest('.gc-card-table__felt');
 pileTable.addEventListener('pointerdown', event => {
   if (moveChoice || !event.isPrimary || event.button !== 0 || pile.disabled) return;
   const insidePile = pile.contains(event.target);
@@ -691,7 +621,7 @@ pileTable.addEventListener('pointerdown', event => {
   if (insidePile && event.pointerType === 'mouse') pile.focus({ preventScroll: true });
   (insidePile ? pile : pileTable).setPointerCapture(event.pointerId);
   startPilePress({ pointerId: event.pointerId, x: event.clientX, y: event.clientY,
-    onCards: $('pile-cards').contains(event.target) });
+    onCards: insidePile });
 });
 pileTable.addEventListener('pointermove', event => {
   if (pilePress?.pointerId !== event.pointerId || !pilePreview.hidden) return;
@@ -699,7 +629,7 @@ pileTable.addEventListener('pointermove', event => {
 });
 pileTable.addEventListener('pointerup', event => {
   if (pilePress?.pointerId !== event.pointerId) return;
-  const bounds = $('pile-cards').getBoundingClientRect();
+  const bounds = pile.getBoundingClientRect();
   pilePointerClick = pilePress.onCards && pilePreview.hidden &&
     event.clientX >= bounds.left && event.clientX <= bounds.right &&
     event.clientY >= bounds.top && event.clientY <= bounds.bottom;
@@ -712,13 +642,13 @@ for (const type of ['pointercancel', 'lostpointercapture']) {
 }
 pileTable.addEventListener('contextmenu', event => event.preventDefault());
 pile.addEventListener('keydown', event => {
-  if (event.key === ' ') {
+  if (event.key === ' ' || event.key === 'Enter') {
     event.preventDefault();
     if (!event.repeat) startPilePress({ keyboard: true });
   }
 });
 pile.addEventListener('keyup', event => {
-  if (event.key !== ' ' || !pilePress?.keyboard) return;
+  if (![' ', 'Enter'].includes(event.key) || !pilePress?.keyboard) return;
   event.preventDefault();
   finishPilePress(true);
 });
@@ -745,7 +675,7 @@ function start() {
   id = newId();
   past = [];
   future = [];
-  $('move-history').open = false;
+  historyPanel.reset();
   save();
   render();
 }
@@ -789,11 +719,14 @@ const moveLimitSchema = { ...difficultySchema, options: {
   finishInBackground: value => typeof value === 'boolean',
   moveLimit: value => moveLimits.includes(value)
 } };
-const schema = { ...moveLimitSchema, options: {
+const avatarSchema = { ...moveLimitSchema, options: {
   ...moveLimitSchema.options, avatarEditingLocked: value => typeof value === 'boolean'
 } };
+const schema = { ...avatarSchema, options: {
+  ...avatarSchema.options, handLayout: value => ['fan', 'rows'].includes(value)
+} };
 function parseBackup(source) {
-  for (const candidate of [schema, moveLimitSchema, difficultySchema, namesSchema, paceSchema, legacySchema]) {
+  for (const candidate of [schema, avatarSchema, moveLimitSchema, difficultySchema, namesSchema, paceSchema, legacySchema]) {
     try {
       const backup = GamesChestBackup.parse(source, candidate);
       return { ...backup, preferences: { ...defaults, ...backup.preferences } };

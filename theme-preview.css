@@ -1,26 +1,7 @@
 body { margin: 0; overflow: hidden; }
-.theme-preview > .gc-theme-preview-scene {
-  display: grid;
-  place-items: center;
-  block-size: 100dvh;
+* { box-sizing: border-box; }
+.gc-theme-preview-scene { display: grid; place-items: center; height: 100dvh; }
+.gc-theme-preview-scene .gc-card-table[data-gc-card-shape="square"] {
+  width: 94%; height: 94%; grid-template-rows: 1fr;
 }
-.preview-table {
-  display: grid;
-  inline-size: 94%;
-  block-size: 88%;
-  padding: 20px;
-  grid-template-rows: repeat(3, 1fr);
-  gap: 12px;
-  border-radius: 12px;
-}
-:root[data-scenic-reward] .preview-table {
-  inline-size: 82%;
-  block-size: 77%;
-}
-.preview-opponents, .preview-hand { display: flex; justify-content: center; align-items: center; gap: 12px; }
-.preview-opponents .seat { grid-template-rows: auto 1fr; align-items: center; max-inline-size: 135px; }
-.preview-opponents .hand-fan { --fan-width: 40px; --fan-height: 54px; }
-.preview-hand .playing-card, .pile-panel .playing-card {
-  inline-size: 64px; block-size: 80px; font-size: 30px;
-}
-.pile-panel { block-size: 100%; justify-self: center; place-items: center; }
+:root[data-scenic-reward] .gc-theme-preview-scene .gc-card-table { width: 82%; height: 80%; }

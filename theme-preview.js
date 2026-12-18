@@ -1,40 +1,27 @@
 import { applyTheme, themes } from './themes.js?v=1.6.5';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js';
+import { renderCardPile } from './vendor/games-chest-ui/card-pile.js';
 
 const theme = new URLSearchParams(location.search).get('theme');
 applyTheme(document.documentElement, Object.hasOwn(themes, theme) ? theme : 'sage');
-
-function element(tag, classes, text) {
-  const node = document.createElement(tag);
-  node.className = classes;
-  if (text) node.textContent = text;
-  return node;
-}
-
-function seat() {
-  const player = element('div', 'seat gc-theme-panel');
-  player.append(element('span', 'card-count', '5'));
-  const fan = element('span', 'hand-fan');
-  fan.style.setProperty('--fan-step', '4px');
-  for (let index = 0; index < 5; index++) {
-    const card = element('i', 'mini-back');
-    card.style.setProperty('--angle', (index - 2) * 6 + 'deg');
-    fan.append(card);
-  }
-  player.append(fan);
-  return player;
-}
-
-const scene = element('main', 'gc-theme-preview-scene');
+const scene = document.createElement('main');
+scene.className = 'gc-theme-preview-scene';
 scene.dataset.gcPalette = document.documentElement.dataset.gcPalette;
 scene.inert = true;
-const table = element('div', 'preview-table gc-theme-panel');
-const opponents = element('div', 'preview-opponents');
-opponents.append(seat(), seat(), seat());
-const pile = element('div', 'pile-panel gc-theme-panel gc-theme-felt');
-pile.append(element('span', 'playing-card table-card red', 'Q♥'));
-const hand = element('div', 'preview-hand');
-hand.append(...['9♣', '10♦', 'J♠', 'K♣', 'A♥'].map(card =>
-  element('span', 'playing-card' + ('♦♥'.includes(card.at(-1)) ? ' red' : ''), card)));
-table.append(opponents, pile, hand);
-scene.append(table);
+scene.innerHTML = `<div class="gc-card-table gc-theme-table" data-gc-card-shape="square">
+  <div class="gc-card-table__seats">
+    <div class="gc-card-table__felt gc-theme-panel gc-theme-felt">
+      <button class="gc-card-pile"><span class="gc-card-pile__stack"></span><span class="gc-card-pile__spread" hidden></span></button>
+    </div>
+  </div>
+</div>`;
+renderCardPile(scene.querySelector('button'), ['9','10','J','Q'].map(rank => ({ rank, suit: '♥' })));
+for (const [i, place] of ['south','west','north','east'].entries()) {
+  const avatar = document.createElement('span');
+  avatar.className = 'player-avatar-static';
+  avatar.textContent = place[0].toUpperCase();
+  scene.querySelector('.gc-card-table__seats').append(createCardTableSeat({
+    place, avatar, name: avatar.textContent, cards: i ? 5 : 0, value: 5, showCount: true, active: !i
+  }));
+}
 document.body.append(scene);
