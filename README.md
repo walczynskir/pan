@@ -8,11 +8,13 @@ Pan dla 2–4 graczy. W podglądzie jedna osoba gra z komputerami. Uruchom `pyth
 - Zamiast zagrywać można wziąć trzy wierzchnie karty albo wszystkie karty nad kartą otwarcia. Gdy dostępne są mniej niż trzy karty, bierze się wszystkie dostępne. Przy braku legalnego zagrania dobranie jest obowiązkowe.
 - Gracze bez kart wypadają z kolejki. Partia kończy się, gdy tylko jeden gracz ma jeszcze karty. Ten gracz przegrywa.
 
-Przytrzymaj stos, aby rozłożyć na stole wszystkie karty od wierzchu do karty otwarcia. Podgląd wstrzymuje ruch komputerów do zwolnienia przycisku, palca albo klawisza Spacja/Enter. Przy graczach zostaje widoczne ich ostatnie zagranie albo dobrane karty. W opcjach można wybrać poziom trudności (łatwy, średni lub trudny) i tempo szybkie, normalne albo wolne, i włączyć historię bieżącej partii. Imię można zmienić ołówkiem przy graczu na stole. Ustawienia imion zapisują się między partiami. Na stole każda kolejna karta stosu jest przesunięta o 1 px. Historia rejestruje ruchy od wersji 0.1.2.
+Przytrzymaj stos palcem, myszą, spacją lub klawiszem Enter. Karty pojawią się w kolejności zagrania, a złota ramka wskaże kartę z wierzchu. Przycisk „Rozłóż stos” pozwala oglądać karty bez przytrzymywania. Podgląd wstrzymuje ruchy komputera. Liczba ze znakiem plus przy graczu otwiera listę ostatnio dobranych kart.
+
+W Ustawieniach można wybrać dwa rzędy zamiast wachlarza. Gdy w ręce jest więcej niż 16 kart, gra tymczasowo pokazuje dwa rzędy. Po zmniejszeniu ręki wraca do zapisanego układu. Opcja „Historia ruchów” włącza wysuwany panel pod ręką.
 
 ## Wspólne elementy Games Chest
 
-Palety, rewersy, ilustracje motywów, ikona ustawień, okno innych gier, stopka, postępy, kopie i efekt zwycięstwa pochodzą z Kierek. Pochodzenie ilustracji i pozostałych wspólnych materiałów opisują licencje Ośmiu Asów. Silnik, sterowanie oraz znak Pana są lokalne. Katalog `dist/` zawiera komplet zasobów potrzebnych do podglądu.
+Kwadratowy stół, miejsca graczy, karty, stos i historia korzystają z Games Chest UI. Reguły, kolejność ruchów i zapis partii należą do Pana. Testy układu i dobierania uruchamiają polecenia `npm run test:table -- chromium` oraz `npm run test:table -- webkit`.
 
 Dialog ustawień korzysta ze [wspólnego szablonu Games Chest](../projekt/szablon-gry/README.md).
 

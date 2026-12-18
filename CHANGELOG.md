@@ -1,3 +1,10 @@
+## 1.12.0
+
+- Wspólny kwadratowy stół, miejsca dla 2–4 graczy, karty i rozwijany stos z Games Chest UI 0.86.0.
+- Opcja dwóch rzędów w Ustawieniach. Ręka powyżej 16 kart automatycznie korzysta z dwóch rzędów.
+- Przycisk „Rozłóż stos” uzupełnia przytrzymanie. Dotknięcie stosu zachowuje dotychczasowe zasady dobierania.
+- Wysuwana historia ruchów i podgląd kart po dotknięciu liczby dobranych kart przy graczu.
+
 ## 1.11.18
 
 - Import rozróżnia kopię innej gry, nieobsługiwaną wersję i niepoprawny plik.

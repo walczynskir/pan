@@ -76,3 +76,7 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły gry op
 - Okno „Moje postępy” z modułu `progress-overview` korzysta z bazy `dialog-window`. Nagłówek używa kolorów głównego przycisku motywu. Gra przekazuje dane i treść. Sprawdzaj ×, Escape, przewijanie i powrót fokusu z A+ i RTL.
 
 - „Inne gry” korzystają z modułu `catalog` w `@games-chest/ui`. Gra przekazuje identyfikator przez `data-game` na skrypcie katalogu i udostępnia pusty `#game-picker`. Pakiet dostarcza okno, obsługę fokusu oraz katalog zapasowy z ikonami do pamięci offline.
+
+## Kwadratowy stół i karty
+
+Od UI 0.86.0 Pan używa `card-table` z kwadratowym suknem, `playing-card`, `card-hand`, `card-pile` i `history-panel`. Miejsca graczy w LTR i RTL to S/N, S/W/E lub S/W/N/E. Przekazuj stos od spodu do wierzchu przez `renderCardPile`. Pan obsługuje podgląd po przytrzymaniu i wybór liczby kart po dotknięciu. Przy więcej niż 16 kartach w ręce pokazuj dwa rzędy bez zmiany zapisanej preferencji. Sprawdź `npm run test:table -- chromium` i `npm run test:table -- webkit` w repozytorium Pana.

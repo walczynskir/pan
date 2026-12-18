@@ -6,10 +6,11 @@
     "test": "node --test && node scripts/release-version.mjs --check",
     "sync:ui": "node node_modules/@games-chest/ui/bin/game-ui.mjs sync",
     "check:ui": "node node_modules/@games-chest/ui/bin/game-ui.mjs check",
+    "test:table": "node scripts/check-table.mjs",
     "test:gallery": "node node_modules/@games-chest/ui/bin/game-ui.mjs test-gallery",
     "check:ui-latest": "node node_modules/@games-chest/ui/bin/game-ui.mjs latest"
   },
-  "version": "1.11.18",
+  "version": "1.12.0",
   "gamesChestUI": {
     "pageLayout": {
       "checkProgressGap": true
@@ -17,11 +18,11 @@
     "game": "pan",
     "site": "dist",
     "output": "dist/vendor/games-chest-ui",
-    "modules": "theme-gallery,contrast-control,game-toolbar,new-game-dialog,game-panel,game-header,pwa,welcome,settings,players,footer,game-page,credits-page,credits-notices,victory,backup,progress-overview,help-dialog,catalog",
+    "modules": "theme-gallery,contrast-control,game-toolbar,new-game-dialog,game-panel,game-header,pwa,welcome,settings,players,footer,game-page,credits-page,credits-notices,victory,backup,progress-overview,help-dialog,catalog,card-table,card-hand,card-pile,history-panel",
     "footer": {}
   },
   "devDependencies": {
-    "@games-chest/ui": "github:walczynskir/games-chest-ui#473e0db3c6fbc9fd06a02646983aaf5a6e9997e8",
+    "@games-chest/ui": "github:walczynskir/games-chest-ui#8f3a020c09f6debcf80ad3769c1b96d392fa7d17",
     "playwright": "1.58.2"
   }
 }

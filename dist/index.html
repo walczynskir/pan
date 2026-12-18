@@ -13,11 +13,11 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/game-update.css">
 <script defer src="vendor/games-chest-ui/game-update.js" data-version-url="version.json"></script>
 <script defer src="vendor/games-chest-ui/game-install.js"></script><link rel="icon" href="logo.svg?v=0.9.1">
-<link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.25.1"><link rel="stylesheet" href="shared-game.css">
-<link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.65.1"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=0.56.1">
-<link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css"><link rel="stylesheet" href="card-backs.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.86.0"><link rel="stylesheet" href="shared-game.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.86.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=0.56.1">
+<link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css"><link rel="stylesheet" href="vendor/games-chest-ui/card-backs.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=0.63.0"><link rel="stylesheet" href="progress-bar.css?v=1.11.0">
-<link rel="stylesheet" href="pan.css?v=1.11.17">
+<link rel="stylesheet" href="pan.css?v=1.12.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.26.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.25.1"><link rel="stylesheet" href="theme-gallery.css?v=shared-gallery-1"><script defer src="vendor/games-chest-ui/shared-victory.js"></script><script defer src="vendor/games-chest-ui/shared-footer.js"></script>
@@ -27,7 +27,9 @@
 <script defer src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="pan"></script><script defer src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-<script type="module" src="app.js?v=1.11.18"></script>
+<script defer src="vendor/games-chest-ui/playing-card.js"></script>
+<script defer src="vendor/games-chest-ui/card-hand.js"></script>
+<script type="module" src="app.js?v=1.12.0"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.69.4">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css?v=0.66.2"><link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.29.0">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="pan.games-chest.com" data-tag="pan" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
@@ -48,6 +50,13 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
 <script src="vendor/games-chest-ui/dialog-window.js?v=0.67.1"></script>
 <script src="vendor/games-chest-ui/help-dialog.js"></script>
+<link rel="stylesheet" href="vendor/games-chest-ui/player-seat.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/playing-card.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/game-prompt.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/card-hand.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/history-panel.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/card-table.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/card-pile.css">
 </head><body class="gc-game-page" data-gc-page-scroll="main" data-gc-page-theme>
 <header data-gc-page-part="header" class="masthead gc-theme-header" data-gc-game-header><h1 data-gc-header-brand><img src="logo.svg?v=0.9.1" alt="" width="38" height="38"> Pan</h1>
 <div class="accessibility"><button id="contrast" data-gc-contrast type="button" data-t="Kontrast"></button><label data-gc-header-text-size><input id="large" type="checkbox" data-label="Większy tekst"> A+</label></div>
@@ -64,35 +73,47 @@
 <button type="button" id="help-button" data-label="Jak grać" aria-controls="help" aria-haspopup="dialog" data-gc-action="help"><span data-gc-toolbar-icon aria-hidden="true" translate="no">?</span><span data-gc-toolbar-label data-t="Jak grać"></span></button>
 <button type="button" id="settings-button" class="shared-settings-button" data-label="Ustawienia" aria-controls="settings" aria-haspopup="dialog" data-gc-action="settings"><span data-gc-toolbar-label data-t="Ustawienia"></span></button>
 </div></nav>
-<section data-gc-page-part="board" class="game gc-theme-scene-shell" data-gc-game-panel data-label="Rozgrywka">
-<div id="table" class="felt gc-theme-table gc-theme-scene-table" dir="ltr">
-<div id="opponents"></div>
-<div class="center">
-  <div class="pile-panel gc-theme-panel gc-theme-felt">
-    <button id="pile" type="button" aria-expanded="false" aria-controls="pile-preview move-choices" aria-describedby="pile-hint"><span id="pile-cards"></span><span id="pile-caption"><span id="pile-count"></span><span id="pile-cue" hidden></span></span></button>
-    <ol id="pile-preview" aria-label="Karty na stosie" data-label="Karty na stosie" aria-describedby="pile-order" hidden></ol>
-    <div id="move-choices" role="group" hidden></div>
+<section data-gc-page-part="board" class="gc-card-panel gc-theme-scene-shell" data-gc-game-panel data-gc-split-toolbar data-label="Rozgrywka">
+  <header class="gc-card-panel__header deal-info"><strong id="deck-info"></strong><span id="pile-count"></span></header>
+  <div id="table" class="gc-card-table gc-theme-table gc-theme-scene-table" data-gc-card-shape="square" data-gc-game-panel>
+    <div class="gc-card-table__seats" dir="ltr">
+      <div id="table-players" class="gc-card-table__players"></div>
+      <div class="gc-card-table__felt gc-theme-panel gc-theme-felt">
+        <button id="pile" class="gc-card-pile" type="button" aria-expanded="false" aria-controls="pile-preview move-choices" aria-describedby="pile-hint">
+          <span id="pile-cards" class="gc-card-pile__stack"></span>
+          <span id="pile-preview" class="gc-card-pile__spread" hidden></span>
+        </button>
+      </div>
+    </div>
+    <p id="status" class="gc-game-prompt" role="status"></p>
   </div>
-</div>
-<span id="pile-order" data-t="Od najniższej do najwyższej karty." hidden></span>
-<div class="seat your-seat">
-  <div class="seat-avatar gc-theme-panel" id="your-avatar"></div>
-  <div class="seat-caption"><strong id="your-name"></strong></div>
-  <div class="last-move" id="your-last-move"></div>
-  <div id="your-fan"></div>
-</div>
-  <p id="status" data-gc-game-panel class="gc-theme-panel" role="status"></p>
-</div>
-<div class="controls" data-gc-button-frames><div id="quartet-shortcuts" hidden></div><div id="hand" dir="ltr"></div>
-</div>
-<section id="match-result" aria-labelledby="match-result-title" aria-live="polite" hidden>
-  <h3 id="match-result-title" data-t="Koniec partii"></h3>
-  <p id="match-result-winner"></p><p id="match-result-player"></p>
-  <p id="match-result-pan" class="pan-result"></p>
-  <p id="match-result-limit"></p>
+  <div class="gc-card-panel__controls">
+    <div class="gc-card-panel__actions" id="actions" data-gc-button-frames>
+      <button id="expand-pile" type="button" aria-expanded="false" aria-controls="pile-preview"></button>
+      <button id="draw" class="primary" type="button" data-t="Dobierz"></button>
+      <div id="quartet-shortcuts" hidden></div>
+      <div id="move-choices" role="group" hidden></div>
+    </div>
+    <div id="hand" dir="ltr" role="group" data-label="Twoje karty"></div>
+    <section id="match-result" aria-labelledby="match-result-title" aria-live="polite" hidden>
+      <h3 id="match-result-title" data-t="Koniec partii"></h3>
+      <p id="match-result-winner"></p><p id="match-result-player"></p>
+      <p id="match-result-pan" class="pan-result"></p>
+      <p id="match-result-limit"></p>
+    </section>
+  </div>
 </section>
-</section>
-<details id="move-history" hidden><summary data-t="Historia ruchów"></summary><p id="history-empty" data-t="Brak zapisanych ruchów"></p><ol id="history-list"></ol></details>
+<div id="move-history" class="gc-history-panel" hidden>
+  <div class="gc-history-panel__triggers">
+    <button id="history-label" data-gc-history-trigger="history" aria-controls="history-panel" aria-expanded="false"><span data-t="Historia ruchów"></span></button>
+  </div>
+  <section id="history-panel" class="gc-history-panel__section" aria-labelledby="history-label" hidden>
+    <div class="gc-history-panel__header"><button type="button" data-gc-history-close data-label="Zamknij">×</button></div>
+    <div class="gc-history-panel__scroll" data-gc-history-scroll tabindex="0">
+      <p id="history-empty" data-t="Brak zapisanych ruchów"></p><ol id="history-list"></ol>
+    </div>
+  </section>
+</div>
 <dialog id="theme-gallery"></dialog>
 <dialog id="game-picker" translate="no"></dialog>
 <dialog id="progress-dialog" aria-labelledby="progress-title">
@@ -163,6 +184,13 @@
           </div>
           <p id="move-limit-note" class="setting-description" data-t="Opis limitu Pana" hidden></p>
         </div>
+        <div class="setting-item">
+          <div class="setting-row">
+            <label><input id="two-rows" type="checkbox"><span class="setting-caption"><span data-t="Karty w dwóch rzędach"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="hand-note" aria-expanded="false" data-label="Informacje o ustawieniu">ⓘ</button>
+          </div>
+          <p id="hand-note" class="setting-description" data-t="Powyżej 16 kart zawsze pokazujemy dwa rzędy." hidden></p>
+        </div>
         <div class="setting-item" data-gc-settings-undo>
           <div class="setting-row">
             <label><input id="show-history" type="checkbox"><span class="setting-caption"><span data-t="Cofnij i przywróć" data-gc-settings-undo-label></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
@@ -214,7 +242,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.11.18</span>
+    <span id="footer-version" translate="no">v1.12.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
