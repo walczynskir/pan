@@ -1,3 +1,7 @@
+## 1.15.0
+
+- Na obsługiwanych urządzeniach gra uruchomiona z ikony korzysta z całego ekranu. Przycisk ⛶ przełącza między stroną gry a samą rozgrywką.
+
 ## 1.14.2
 
 - W „Nowej grze” każdą talię pokazują najniższa karta, as i podpis z liczbą kart.

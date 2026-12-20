@@ -83,3 +83,5 @@ Od UI 0.86.0 Pan używa `card-table` z kwadratowym suknem, `playing-card`, `card
 
 - Od Games Chest UI 0.95.0 wybór poziomu przeciwnika w „Nowej grze” realizuj przez moduł `level-slider`. Przekazuj identyfikatory i przetłumaczone nazwy w kolejności od najłatwiejszego poziomu. Zatwierdzaj wybór przy udanym starcie. Zachowuj trudność rozpoczętej partii lub całej serii po wznowieniu i imporcie. Sprawdzaj klawiaturę, dotyk, powrót do poprzedniego wyboru po anulowaniu, A+ i RTL po obrocie.
 - Od Games Chest UI 0.96.0 do wyboru obsady i poziomu komputera w „Nowej grze” używaj modułu `player-setup`. Wczytaj `level-slider` przed `player-setup`. Pierwszy suwak pokazuje liczbę wszystkich graczy razem z osobą przy urządzeniu. Gra podaje zakres i listę poziomów. Przy zapisie liczby przeciwników dodaj 1 na wejściu i odejmij 1 przy zatwierdzeniu. Anulowanie zachowuje ostatni wybór.
+
+- W manifestach PWA zachowaj `display: fullscreen`. Obsługę ⛶ prowadź przez `bindGamePageFullscreen` z `game-page`. Start z ikony pokazuje pełną stronę. W PWA zmieniaj tylko widok gry. Sprawdź `npm run check:ui` z A+ i RTL po obrocie.
