@@ -681,29 +681,27 @@ function start() {
   save();
   render();
 }
-const difficultySlider = GamesChestLevelSlider.mount($('difficulty-field'), { id: 'difficulty' });
+const playerSetup = GamesChestPlayerSetup.mount($('player-setup'), { minPlayers: playerCounts[0], maxPlayers: playerCounts.at(-1) });
 const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { sharedWindow: true });
 function setup(showVariants, opener) {
-  $('players').value = prefs.players;
   $('deck').value = prefs.lowestRank;
   $('variant-fields').hidden = !showVariants;
-  $('difficulty-field').hidden = !showVariants;
-  if (showVariants) difficultySlider.set({
-    label: t('Poziom trudności'), value: prefs.difficulty,
+  if (showVariants) playerSetup.set({
+    players: prefs.players, difficulty: prefs.difficulty,
     levels: difficulties.map((value, i) => ({ value, label: t(['Łatwy', 'Średni', 'Trudny'][i]) })),
     help: t('Opis trudności Pana'), helpLabel: t('Informacje o ustawieniu')
   });
   $('new-warning').hidden = isFinished(game) || !game.pile.length;
   clearTimeout(timer);
-  showNewGameDialog({ opener, initialFocus: showVariants ? $('players') : undefined });
+  showNewGameDialog({ opener, initialFocus: showVariants ? playerSetup.countInput : undefined });
 }
 $('new').onclick = () => !isFinished(game) && game.pile.length ? setup(false, $('new')) : start();
 $('variants').onclick = () => setup(true, $('variants'));
 $('new-form').onsubmit = event => {
   event.preventDefault();
   if (!$('variant-fields').hidden) {
-    prefs = { ...prefs, players: Number($('players').value), lowestRank: Number($('deck').value),
-      difficulty: difficultySlider.value };
+    prefs = { ...prefs, players: playerSetup.players, lowestRank: Number($('deck').value),
+      difficulty: playerSetup.difficulty };
   }
   $('new-dialog').close();
   start();
