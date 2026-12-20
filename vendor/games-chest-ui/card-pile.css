@@ -24,7 +24,7 @@
   bottom: var(--depth);
 }
 .gc-card-pile__stack > :not(:last-child) {
-  border-radius: 7% / 5%;
+  border-radius: var(--gc-card-radius);
   width: 100%;
   height: 100%;
   background: #f9f6ec;
@@ -40,7 +40,7 @@
 .gc-card-pile__spread .gc-pc-hand {
   --gc-index-size: min(8.2cqw, 36cqw / var(--columns), 22px);
   width: min(100%, 31cqw);
-  border-radius: 10% / 7%;
+  border-radius: var(--gc-card-radius);
 }
 .gc-card-pile__spread.dense { gap: 1.2cqw; }
 .gc-card-pile__spread .gc-pc-mini {
