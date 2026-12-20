@@ -161,12 +161,35 @@ try {
   await page.reload();
   await page.waitForSelector('#hand[data-layout="rows"]');
   assert.equal((await saved()).pile.length,8);
+  await load(4,'ar',1,true);
+  await page.setViewportSize({width:320,height:640});
+  const shortDeck = page.getByRole('radio', { name: '9 – A' });
+  const longDeck = page.getByRole('radio', { name: '7 – A' });
+  await page.tap('#variants');
+  assert.equal(await shortDeck.isChecked(),true);
+  await longDeck.locator('..').tap();
+  assert.equal(await longDeck.isChecked(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#variants').evaluate(button => button === document.activeElement),true);
+  await page.setViewportSize({width:568,height:300});
+  await page.tap('#variants');
+  assert.equal(await shortDeck.isChecked(),true);
+  await shortDeck.press('ArrowDown');
+  assert.equal(await longDeck.isChecked(),true);
+  await page.tap('#new-form button[type=submit]');
+  assert.equal((await saved()).openingCard,'7♥');
+  await page.reload();
+  await page.tap('#variants');
+  assert.equal(await longDeck.isChecked(),true);
+  await page.keyboard.press('Escape');
+
+  await load(4,'pl',1,false);
   await page.setViewportSize({width:1280,height:900});
   for (const players of [2,3,4]) {
     await page.tap('#variants');
     await page.locator('#player-count').press('Home');
     for (let n = 2; n < players; n++) await page.locator('#player-count').press('ArrowUp');
-    await page.selectOption('#deck',players===4?'9':'7');
+    await (players===4 ? shortDeck : longDeck).locator('..').tap();
     await page.tap('#new-form button[type=submit]');
     const game = await saved();
     assert.equal(game.hands.length,players);

@@ -35,7 +35,16 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 .accessibility label { white-space: nowrap; }
 .selectors { grid-column: 1 / -1; }
 .setup { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
-.setup select { width: 100%; min-width: 0; }
+.deck-options {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem;
+  min-inline-size: 0; margin: 0; padding: 0; border: 0;
+}
+.deck-options legend { margin-block-end: .25rem; padding: 0; }
+.deck-options label {
+  display: flex; align-items: center; justify-content: center; gap: .4em;
+  min-block-size: 44px; padding: .3em; cursor: pointer;
+}
+.deck-options input { margin: 0; }
 @media (max-width: 410px) { .masthead { grid-template-columns: minmax(0,1fr) auto; } header:not([data-gc-game-header]) #contrast { font-size: .8rem; padding-inline: .4rem; max-inline-size: 126px; overflow-wrap: anywhere; } }
 dialog { width: min(460px, calc(100% - 24px)); max-block-size: 88dvh; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); padding: 16px; }
 dialog::backdrop { background: #101e1bb0; }

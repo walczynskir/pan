@@ -1,3 +1,7 @@
+## 1.14.1
+
+- W „Nowej grze” obie talie są widoczne od razu jako przyciski radiowe.
+
 ## 1.14.0
 
 - W „Nowej grze” dwa suwaki pozwalają wybrać liczbę graczy (2–4 razem z Tobą) i wspólny poziom komputerów. Wcześniejsze zapisy i kopie zachowują dotychczasowe ustawienia.
