@@ -683,8 +683,10 @@ function start() {
 }
 const playerSetup = GamesChestPlayerSetup.mount($('player-setup'), { minPlayers: playerCounts[0], maxPlayers: playerCounts.at(-1) });
 const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { sharedWindow: true });
+const newGameForm = $('new-form');
+const deck = newGameForm.elements.deck;
 function setup(showVariants, opener) {
-  $('deck').value = prefs.lowestRank;
+  deck.value = lowestRanks.includes(Number(prefs.lowestRank)) ? prefs.lowestRank : defaults.lowestRank;
   $('variant-fields').hidden = !showVariants;
   if (showVariants) playerSetup.set({
     players: prefs.players, difficulty: prefs.difficulty,
@@ -697,10 +699,10 @@ function setup(showVariants, opener) {
 }
 $('new').onclick = () => !isFinished(game) && game.pile.length ? setup(false, $('new')) : start();
 $('variants').onclick = () => setup(true, $('variants'));
-$('new-form').onsubmit = event => {
+newGameForm.onsubmit = event => {
   event.preventDefault();
   if (!$('variant-fields').hidden) {
-    prefs = { ...prefs, players: playerSetup.players, lowestRank: Number($('deck').value),
+    prefs = { ...prefs, players: playerSetup.players, lowestRank: Number(deck.value),
       difficulty: playerSetup.difficulty };
   }
   $('new-dialog').close();
