@@ -1,3 +1,7 @@
+## 1.14.2
+
+- W „Nowej grze” każdą talię pokazują najniższa karta, as i podpis z liczbą kart.
+
 ## 1.14.1
 
 - W „Nowej grze” obie talie są widoczne od razu jako przyciski radiowe.

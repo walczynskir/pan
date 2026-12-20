@@ -41,10 +41,21 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 }
 .deck-options legend { margin-block-end: .25rem; padding: 0; }
 .deck-options label {
-  display: flex; align-items: center; justify-content: center; gap: .4em;
-  min-block-size: 44px; padding: .3em; cursor: pointer;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: .25em .4em; padding: .55em .3em .4em; cursor: pointer;
 }
 .deck-options input { margin: 0; }
+.deck-preview {
+  --gc-card-size: clamp(2.15rem, 11vw, 2.65rem);
+  flex: 0 0 100%; display: flex; justify-content: center;
+  padding-block: .2em .35em;
+}
+.deck-preview .gc-playing-card:first-child { transform: rotate(-8deg); }
+.deck-preview .gc-playing-card + .gc-playing-card {
+  margin-inline-start: -.75rem;
+  transform: rotate(8deg) translateY(.15rem);
+}
+.deck-count { text-align: center; font-weight: 600; }
 @media (max-width: 410px) { .masthead { grid-template-columns: minmax(0,1fr) auto; } header:not([data-gc-game-header]) #contrast { font-size: .8rem; padding-inline: .4rem; max-inline-size: 126px; overflow-wrap: anywhere; } }
 dialog { width: min(460px, calc(100% - 24px)); max-block-size: 88dvh; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); padding: 16px; }
 dialog::backdrop { background: #101e1bb0; }

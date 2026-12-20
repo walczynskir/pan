@@ -163,9 +163,11 @@ try {
   assert.equal((await saved()).pile.length,8);
   await load(4,'ar',1,true);
   await page.setViewportSize({width:320,height:640});
-  const shortDeck = page.getByRole('radio', { name: '9 – A' });
-  const longDeck = page.getByRole('radio', { name: '7 – A' });
+  const shortDeck = page.getByRole('radio', { name: /24.*9–A/ });
+  const longDeck = page.getByRole('radio', { name: /32.*7–A/ });
   await page.tap('#variants');
+  assert.deepEqual(await page.locator('.deck-preview text').allTextContents(), ['9','9','A','A','7','7','A','A']);
+  assert.deepEqual(await page.locator('.deck-count').allTextContents(), ['24 ورقة','32 ورقة']);
   assert.equal(await shortDeck.isChecked(),true);
   await longDeck.locator('..').tap();
   assert.equal(await longDeck.isChecked(),true);
@@ -187,6 +189,7 @@ try {
   await page.setViewportSize({width:1280,height:900});
   for (const players of [2,3,4]) {
     await page.tap('#variants');
+    assert.deepEqual(await page.locator('.deck-count').allTextContents(), ['24 karty','32 karty']);
     await page.locator('#player-count').press('Home');
     for (let n = 2; n < players; n++) await page.locator('#player-count').press('ArrowUp');
     await (players===4 ? shortDeck : longDeck).locator('..').tap();
