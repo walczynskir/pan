@@ -69,6 +69,7 @@ const rows = {
 
   'Liczba graczy': ['Players','Spielerzahl','Jugadores','Nombre de joueurs','Giocatori','Кількість гравців','عدد اللاعبين','खिलाड़ी','玩家人数'],
   Talia: ['Deck','Kartensatz','Baraja','Paquet','Mazzo','Колода','الرزمة','ताश की गड्डी','牌组'],
+  '{count} karty': ['{count} cards','{count} Karten','{count} cartas','{count} cartes','{count} carte','{count} карти','{count} ورقة','{count} पत्ते','{count} 张牌'],
   'Zagraj cztery': ['Play four','Vier spielen','Jugar cuatro','Jouer les quatre','Gioca quattro','Зіграти чотири','العب أربع بطاقات','चार पत्ते चलें','出四张'],
   'Weź karty': ['Take cards','Karten nehmen','Recoger cartas','Prendre des cartes','Prendi le carte','Взяти карти','خذ البطاقات','पत्ते लें','拿牌'],
   'Zagraj kartę otwarcia': ['Play the opening card','Startkarte spielen','Juega la carta inicial','Jouez la carte de départ','Gioca la carta iniziale','Зіграйте початкову карту','العب بطاقة البداية','शुरुआती पत्ता चलें','打出首张牌'],

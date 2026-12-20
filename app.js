@@ -4,7 +4,7 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=1.12.0';
+import { text } from './pan-copy.js?v=1.14.2';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
@@ -686,13 +686,26 @@ const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { share
 const newGameForm = $('new-form');
 const deck = newGameForm.elements.deck;
 function setup(showVariants, opener) {
-  deck.value = lowestRanks.includes(Number(prefs.lowestRank)) ? prefs.lowestRank : defaults.lowestRank;
   $('variant-fields').hidden = !showVariants;
-  if (showVariants) playerSetup.set({
-    players: prefs.players, difficulty: prefs.difficulty,
-    levels: difficulties.map((value, i) => ({ value, label: t(['Łatwy', 'Średni', 'Trudny'][i]) })),
-    help: t('Opis trudności Pana'), helpLabel: t('Informacje o ustawieniu')
-  });
+  if (showVariants) {
+    deck.value = lowestRanks.includes(Number(prefs.lowestRank)) ? prefs.lowestRank : defaults.lowestRank;
+    playerSetup.set({
+      players: prefs.players, difficulty: prefs.difficulty,
+      levels: difficulties.map((value, i) => ({ value, label: t(['Łatwy', 'Średni', 'Trudny'][i]) })),
+      help: t('Opis trudności Pana'), helpLabel: t('Informacje o ustawieniu')
+    });
+    for (const radio of deck) {
+      const first = cardData(radio.value + '♥');
+      const last = cardData('A♠');
+      const [option] = radio.labels;
+      const count = t('{count} karty').replace('{count}', option.dataset.deckCount);
+      option.querySelector('.deck-count').textContent = count;
+      radio.setAttribute('aria-label', `${count} (${first.index}–${last.index})`);
+      option.querySelector('.deck-preview').replaceChildren(
+        GamesChestPlayingCard.face(first), GamesChestPlayingCard.face(last)
+      );
+    }
+  }
   $('new-warning').hidden = isFinished(game) || !game.pile.length;
   clearTimeout(timer);
   showNewGameDialog({ opener, initialFocus: showVariants ? playerSetup.countInput : undefined });
