@@ -17,9 +17,10 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.86.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=0.56.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css"><link rel="stylesheet" href="vendor/games-chest-ui/card-backs.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=0.63.0"><link rel="stylesheet" href="progress-bar.css?v=1.11.0">
-<link rel="stylesheet" href="pan.css?v=1.12.0">
+<link rel="stylesheet" href="pan.css?v=1.14.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
-<link rel="stylesheet" href="vendor/games-chest-ui/level-slider.css?v=0.95.2">
+<link rel="stylesheet" href="vendor/games-chest-ui/level-slider.css?v=0.96.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/player-setup.css?v=0.96.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.26.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.25.1"><link rel="stylesheet" href="theme-gallery.css?v=shared-gallery-1"><script defer src="vendor/games-chest-ui/shared-victory.js"></script><script defer src="vendor/games-chest-ui/shared-footer.js"></script>
 <script defer src="vendor/games-chest-ui/statistics-reset.js?v=0.67.0"></script>
@@ -28,10 +29,11 @@
 <script defer src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="pan"></script><script defer src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-<script defer src="vendor/games-chest-ui/level-slider.js?v=0.95.2"></script>
+<script defer src="vendor/games-chest-ui/level-slider.js?v=0.96.0"></script>
+<script defer src="vendor/games-chest-ui/player-setup.js?v=0.96.0"></script>
 <script defer src="vendor/games-chest-ui/playing-card.js"></script>
 <script defer src="vendor/games-chest-ui/card-hand.js"></script>
-<script type="module" src="app.js?v=1.13.0"></script>
+<script type="module" src="app.js?v=1.14.0"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.69.4">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css?v=0.66.2"><link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.29.0">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="pan.games-chest.com" data-tag="pan" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
@@ -41,7 +43,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.69.4">
 <link rel="stylesheet" href="vendor/games-chest-ui/contrast-control.css?v=0.15.2">
 <link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css?v=0.15.2">
-<link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.95.2">
+<link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.96.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css?v=0.13.10">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=0.25.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-welcome.css?v=0.65.1">
@@ -127,8 +129,7 @@
   <form id="new-form" class="gc-new-game-dialog__layout">
     <div class="gc-new-game-dialog__header"><h2 id="new-title" data-t="Nowa gra"></h2></div>
     <div class="gc-new-game-dialog__body">
-      <div id="variant-fields" class="setup"><label><span data-t="Liczba graczy"></span><select id="players"><option>2</option><option>3</option><option>4</option></select></label><label><span data-t="Talia"></span><select id="deck"><option value="9">9 – A</option><option value="7">7 – A</option></select></label></div>
-<div id="difficulty-field"></div>
+      <div id="variant-fields" class="setup"><div id="player-setup"></div><label><span data-t="Talia"></span><select id="deck"><option value="9">9 – A</option><option value="7">7 – A</option></select></label></div>
       <p id="new-warning" data-gc-dialog-warning data-t="Rozpoczęcie nowej gry przerywa bieżącą rozgrywkę." hidden></p>
     </div>
     <div class="gc-new-game-dialog__footer"><div class="gc-new-game-dialog__actions"><button type="button" data-gc-dialog-cancel>Anuluj</button><button type="submit" class="primary" data-t="Rozpocznij"></button></div></div>
@@ -235,7 +236,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.13.0</span>
+    <span id="footer-version" translate="no">v1.14.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

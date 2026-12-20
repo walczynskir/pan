@@ -2,7 +2,7 @@
 
 Pan dla 2–4 graczy. W podglądzie jedna osoba gra z komputerami. Uruchom `python3 -m http.server 8877 --directory dist`, a testy silnika przez `node --test`.
 
-Poziom przeciwników wybierasz w „Nowej grze” razem z liczbą graczy i talią. Strzałka otwiera wybór, a główny przycisk powtarza zapisaną konfigurację. Poziom zmienia się dopiero po rozpoczęciu nowej gry. Anulowanie i import kopii zachowują poziom bieżącej rozgrywki.
+W „Nowej grze” suwaki określają liczbę graczy (2–4 razem z Tobą) i poziom przeciwników. Osobno wybierasz talię. Strzałka otwiera wybór, a główny przycisk powtarza zapisaną konfigurację. Poziom zmienia się dopiero po rozpoczęciu nowej gry. Anulowanie i import kopii zachowują poziom bieżącej rozgrywki.
 
 - Domyślnie 24 karty od dziewiątki do asa. Opcjonalnie 32 karty od siódemki do asa. Przy trzech graczach w dłuższym wariancie odkładamy 7♣ i 7♦, aby rozdać po 10 kart.
 - Rozpoczyna posiadacz najniższego kiera z używanej talii, czyli 9♥ lub 7♥. Wykłada tę kartę na spód stosu.

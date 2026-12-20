@@ -164,7 +164,8 @@ try {
   await page.setViewportSize({width:1280,height:900});
   for (const players of [2,3,4]) {
     await page.tap('#variants');
-    await page.selectOption('#players',String(players));
+    await page.locator('#player-count').press('Home');
+    for (let n = 2; n < players; n++) await page.locator('#player-count').press('ArrowUp');
     await page.selectOption('#deck',players===4?'9':'7');
     await page.tap('#new-form button[type=submit]');
     const game = await saved();

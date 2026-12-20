@@ -34,7 +34,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 .accessibility { display: flex; align-items: center; gap: 6px; justify-content: end; }
 .accessibility label { white-space: nowrap; }
 .selectors { grid-column: 1 / -1; }
-.setup { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.setup { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
 .setup select { width: 100%; min-width: 0; }
 @media (max-width: 410px) { .masthead { grid-template-columns: minmax(0,1fr) auto; } header:not([data-gc-game-header]) #contrast { font-size: .8rem; padding-inline: .4rem; max-inline-size: 126px; overflow-wrap: anywhere; } }
 dialog { width: min(460px, calc(100% - 24px)); max-block-size: 88dvh; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); padding: 16px; }

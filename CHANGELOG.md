@@ -1,3 +1,7 @@
+## 1.14.0
+
+- W „Nowej grze” dwa suwaki pozwalają wybrać liczbę graczy (2–4 razem z Tobą) i wspólny poziom komputerów. Wcześniejsze zapisy i kopie zachowują dotychczasowe ustawienia.
+
 ## 1.13.0
 
 - Poziom przeciwników wybierasz w „Nowej grze” razem z liczbą graczy i talią. Szybki start powtarza zatwierdzony wybór. Wznowienie i import kopii zachowują poziom trwającej gry.
