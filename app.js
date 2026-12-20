@@ -1,3 +1,4 @@
+import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js';
 import { renderCardPile } from './vendor/games-chest-ui/card-pile.js';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
@@ -542,12 +543,14 @@ function historyStep(source, destination) {
 }
 $('undo').onclick = () => historyStep(past, future);
 $('redo').onclick = () => historyStep(future, past);
-$('fullscreen').onclick = () => {
-  const expanded = $('game-area').classList.toggle('expanded');
-  document.body.toggleAttribute('data-gc-page-fullscreen', expanded);
-  if (expanded) $('game-area').scrollTop = 0;
-  render();
-};
+bindGamePageFullscreen(document.body, {
+  useNative: () => false,
+  onChange(active) {
+    $('game-area').classList.toggle('expanded', active);
+    if (active) $('game-area').scrollTop = 0;
+    render();
+  },
+});
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || historyPanel.active) return;
   if (event.key === 'Escape' && moveChoice) {
