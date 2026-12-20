@@ -1,3 +1,7 @@
+## 1.13.0
+
+- Poziom przeciwników wybierasz w „Nowej grze” razem z liczbą graczy i talią. Szybki start powtarza zatwierdzony wybór. Wznowienie i import kopii zachowują poziom trwającej gry.
+
 ## 1.12.0
 
 - Wspólny kwadratowy stół, miejsca dla 2–4 graczy, karty i rozwijany stos z Games Chest UI 0.86.0.

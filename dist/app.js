@@ -34,6 +34,9 @@ let results = profile.results ?? {};
 const newId = () => globalThis.crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4)), value => value.toString(16)).join('-');
 const saved = read(boardKey, {});
 let { game = deal(prefs), id = newId(), past = [], future = [] } = saved;
+// Older boards used the profile level until the first save with this version.
+if (!difficulties.includes(prefs.difficulty)) prefs.difficulty = defaults.difficulty;
+let activeDifficulty = difficulties.includes(saved.activeDifficulty) ? saved.activeDifficulty : prefs.difficulty;
 let timer;
 let saveFailed = false;
 let moveChoice;
@@ -72,7 +75,7 @@ const copy = () => progressTransferStrings[prefs.language] ?? progressTransferSt
 function save() {
   try {
     localStorage.setItem(profileKey, JSON.stringify({ prefs, results }));
-    localStorage.setItem(boardKey, JSON.stringify({ game, id, past, future }));
+    localStorage.setItem(boardKey, JSON.stringify({ game, id, past, future, activeDifficulty }));
     saveFailed = false;
   } catch { saveFailed = true; }
   $('save-note').textContent = saveFailed ? t('Nie udało się zapisać partii.') : '';
@@ -195,7 +198,7 @@ function transact(move, human, source, paint = true) {
 }
 
 function computerMove(paint = true) {
-  const choice = chooseComputerMove(game, prefs.difficulty);
+  const choice = chooseComputerMove(game, activeDifficulty);
   const { cards, all } = choice;
   const source = paint ? $('table-players').children[game.turn]?.querySelector('.gc-card-table__back') : null;
   return transact(() => {
@@ -349,7 +352,6 @@ function render() {
   $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
   $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
   $('lock-avatar-editing-note').textContent = avatarEditingText('detail', prefs.language);
-  $('difficulty').value = prefs.difficulty;
   $('finish-mode').value = prefs.finishInBackground ? 'background' : 'watch';
   $('move-limit').value = String(prefs.moveLimit);
   $('play-pace').value = prefs.pace;
@@ -475,7 +477,6 @@ $('large').onchange = event => updatePrefs({ large: event.target.checked });
 $('show-history').onchange = event => updatePrefs({ undo: event.target.checked });
 $('two-rows').onchange = e => updatePrefs({ handLayout: e.target.checked ? 'rows' : 'fan' });
 $('show-move-history').onchange = event => updatePrefs({ showMoveHistory: event.target.checked });
-$('difficulty').onchange = event => updatePrefs({ difficulty: event.target.value });
 $('finish-mode').onchange = event => updatePrefs({ finishInBackground: event.target.value === 'background' });
 $('move-limit').onchange = event => updatePrefs({ moveLimit: Number(event.target.value) });
 $('play-pace').onchange = event => updatePrefs({ pace: event.target.value });
@@ -672,6 +673,7 @@ const renderHelp = GamesChestHelpDialog.mount($('help'), {
 $('lock-avatar-editing').onchange = ({ target }) => updatePrefs({ avatarEditingLocked: target.checked });
 function start() {
   game = deal(prefs);
+  activeDifficulty = prefs.difficulty;
   id = newId();
   past = [];
   future = [];
@@ -679,11 +681,18 @@ function start() {
   save();
   render();
 }
+const difficultySlider = GamesChestLevelSlider.mount($('difficulty-field'), { id: 'difficulty' });
 const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { sharedWindow: true });
 function setup(showVariants, opener) {
   $('players').value = prefs.players;
   $('deck').value = prefs.lowestRank;
   $('variant-fields').hidden = !showVariants;
+  $('difficulty-field').hidden = !showVariants;
+  if (showVariants) difficultySlider.set({
+    label: t('Poziom trudności'), value: prefs.difficulty,
+    levels: difficulties.map((value, i) => ({ value, label: t(['Łatwy', 'Średni', 'Trudny'][i]) })),
+    help: t('Opis trudności Pana'), helpLabel: t('Informacje o ustawieniu')
+  });
   $('new-warning').hidden = isFinished(game) || !game.pile.length;
   clearTimeout(timer);
   showNewGameDialog({ opener, initialFocus: showVariants ? $('players') : undefined });
@@ -692,7 +701,10 @@ $('new').onclick = () => !isFinished(game) && game.pile.length ? setup(false, $(
 $('variants').onclick = () => setup(true, $('variants'));
 $('new-form').onsubmit = event => {
   event.preventDefault();
-  prefs = { ...prefs, players: Number($('players').value), lowestRank: Number($('deck').value) };
+  if (!$('variant-fields').hidden) {
+    prefs = { ...prefs, players: Number($('players').value), lowestRank: Number($('deck').value),
+      difficulty: difficultySlider.value };
+  }
   $('new-dialog').close();
   start();
 };
