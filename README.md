@@ -39,3 +39,7 @@ Gotowa gra w `dist/` zawiera galerię, palety i ilustracje z pakietu `@games-che
 W Ustawieniach wybierz „Wachlarz” lub „Dwa rzędy”. Suwak „Tempo gry” reguluje przerwy między ruchami komputerów. Przy ponad 16 kartach gra automatycznie pokazuje dwa rzędy i zachowuje wybrany układ na później.
 
 W niskim poziomym pełnym ekranie opcja „Sterowanie w poziomie” przenosi rękę i górną belkę na wybraną stronę. Stół zajmuje drugą stronę. Po zmianie języka gra zachowuje wybraną stronę na tym urządzeniu.
+
+## Gracze przy stole
+
+W Ustawieniach opcja „Pokazuj awatary przy stole” przełącza między portretami 24 px i samymi podpisami. Aby zmienić imię lub zdjęcie, wybierz gracza w Ustawieniach. Ukrycie portretów zachowuje zdjęcia i dostęp do edycji. Blokadę edycji można włączyć osobno.

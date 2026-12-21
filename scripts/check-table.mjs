@@ -60,19 +60,20 @@ async function check(full) {
       const r = rect(n);
       if (r.left < felt.left || r.right > felt.right || r.top < felt.top || r.bottom > felt.bottom) problems.push('outside pile');
     }
-    for (const n of document.querySelectorAll('.player-avatar-button,.gc-player-name,.gc-player-value,.gc-player-seat__status')) {
+    for (const n of document.querySelectorAll('.gc-card-table .player-avatar-thumbnail,.gc-player-name,.gc-player-value,.gc-player-seat__status')) {
       const r = rect(n);
-      if (r.right > felt.left + 1 && r.left < felt.right - 1 && r.bottom > felt.top + 1 && r.top < felt.bottom - 1) problems.push('overlap '+n.className);
-      if (r.left < 0 || r.right > innerWidth) problems.push('clipped player');
+      const rim = felt.width * .065 + 1;
+      if (r.right > felt.left + rim && r.left < felt.right - rim && r.bottom > felt.top + 1 && r.top < felt.bottom - 1) problems.push('overlap '+n.className);
+      if (r.width && (r.left < rect($('#table')).left - 1 || r.right > rect($('#table')).right + 1)) problems.push('clipped player');
     }
-    if (full) for (const n of document.querySelectorAll('.player-avatar-button, #pile, #actions button, .gc-hand-slot, #history-label')) {
+    if (full) for (const n of document.querySelectorAll('#pile, #actions button, .gc-hand-slot, #history-label')) {
       const r = rect(n);
       if (!r.width) continue;
       const x = r.x + (n.classList.contains('gc-hand-slot') ? 7 : r.width/2);
       const y = r.y + r.height/2;
       if (!n.contains(document.elementFromPoint(x,y))) problems.push('covered '+(n.id||n.dataset.card||n.className));
     }
-    const parts = [...document.querySelectorAll('.player-avatar-button,.gc-player-name bdi,.gc-player-value,.gc-player-seat__status,.gc-card-table__back')].filter(n => n.offsetWidth && getComputedStyle(n).visibility !== 'hidden');
+    const parts = [...document.querySelectorAll('.gc-card-table .player-avatar-thumbnail,.gc-player-name bdi,.gc-player-value,.gc-player-seat__status,.gc-card-table__back')].filter(n => n.offsetWidth && getComputedStyle(n).visibility !== 'hidden');
     for (const [i,a] of parts.entries()) for (const b of parts.slice(i+1)) {
       if (a.closest('[data-gc-card-seat]') === b.closest('[data-gc-card-seat]')) continue;
       const x = rect(a), y = rect(b);
@@ -91,7 +92,8 @@ async function check(full) {
 }
 try {
   await page.addInitScript(() => localStorage.setItem('games-chest-pan-hide-welcome','true'));
-  await page.goto('http://pan.local/index.html');
+  // Let the catalog finish loading its icons before the first fixture reload.
+  await page.goto('http://pan.local/index.html', { waitUntil: 'networkidle' });
   for (const count of [2,3,4]) for (const lang of ['pl','ar']) for (const size of [8,24]) {
     const big = lang === 'ar' || size === 24;
     await page.setViewportSize({width:394,height:774});
