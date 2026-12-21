@@ -33,3 +33,9 @@ Gdy na stosie leży tylko karta otwarcia, można dołożyć jednym ruchem pozost
 ## Wspólna galeria motywów
 
 Gotowa gra w `dist/` zawiera galerię, palety i ilustracje z pakietu `@games-chest/ui`. Komplet tych plików generuje `npm run sync:ui` do świeżego katalogu `dist/vendor/games-chest-ui`. Przypięty commit pakietu zapisują `package.json`, `package-lock.json` i manifest publikacji. Pobrany pakiet można sprawdzić poleceniem `npm run check:ui`. `npm run test:gallery` uruchamia test przeglądarkowy po zainstalowaniu przeglądarki poleceniem `npx playwright install chromium`.
+
+## Karty i sterowanie
+
+W Ustawieniach wybierz „Wachlarz” lub „Dwa rzędy”. Suwak „Tempo gry” reguluje przerwy między ruchami komputerów. Przy ponad 16 kartach gra automatycznie pokazuje dwa rzędy i zachowuje wybrany układ na później.
+
+W niskim poziomym pełnym ekranie opcja „Sterowanie w poziomie” przenosi rękę i górną belkę na wybraną stronę. Stół zajmuje drugą stronę. Po zmianie języka gra zachowuje wybraną stronę na tym urządzeniu.

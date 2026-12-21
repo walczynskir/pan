@@ -156,7 +156,7 @@ try {
   assert.equal((await saved()).pile.length,8);
   assert.equal(await page.isVisible('#move-choices'),false);
   await page.tap('#settings-button');
-  await page.locator('#two-rows').check();
+  await page.locator('#hand-layout input[value="rows"]').check();
   await page.keyboard.press('Escape');
   await page.reload();
   await page.waitForSelector('#hand[data-layout="rows"]');

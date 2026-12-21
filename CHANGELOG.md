@@ -1,3 +1,8 @@
+## 1.16.0
+
+- W Ustawieniach wybierzesz wachlarz lub dwa rzędy kart i ustawisz tempo gry suwakiem. Przy ponad 16 kartach gra automatycznie pokazuje dwa rzędy i zachowuje wybrany układ na później.
+- W poziomym pełnym ekranie możesz wybrać stronę sterowania. Gra zapamięta ją także po zmianie języka.
+
 ## 1.15.0
 
 - Na obsługiwanych urządzeniach gra uruchomiona z ikony korzysta z całego ekranu. Przycisk ⛶ przełącza między stroną gry a samą rozgrywką.
