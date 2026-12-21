@@ -14,7 +14,7 @@
 <script defer src="vendor/games-chest-ui/game-update.js" data-version-url="version.json"></script>
 <script defer src="vendor/games-chest-ui/game-install.js"></script><link rel="icon" href="logo.svg?v=0.9.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.86.0"><link rel="stylesheet" href="shared-game.css">
-<link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.86.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=0.56.1">
+<link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.106.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=0.56.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css"><link rel="stylesheet" href="vendor/games-chest-ui/card-backs.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=0.63.0"><link rel="stylesheet" href="progress-bar.css?v=1.11.0">
 <link rel="stylesheet" href="pan.css?v=1.14.2">
@@ -33,9 +33,9 @@
 <script defer src="vendor/games-chest-ui/player-setup.js?v=0.96.0"></script>
 <script defer src="vendor/games-chest-ui/playing-card.js"></script>
 <script defer src="vendor/games-chest-ui/card-hand.js"></script>
-<script type="module" src="app.js?v=1.15.0"></script>
+<script type="module" src="app.js?v=1.16.0"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.69.4">
-<link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css?v=0.66.2"><link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.29.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css?v=0.106.0"><link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.29.0">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="pan.games-chest.com" data-tag="pan" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
 <script defer src="welcome-content.js"></script>
@@ -47,7 +47,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css?v=0.13.10">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=0.25.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-welcome.css?v=0.65.1">
-<link rel="stylesheet" href="vendor/games-chest-ui/game-page.css?v=0.61.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/game-page.css?v=0.106.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/progress-overview.css?v=0.62.0">
 <script src="vendor/games-chest-ui/progress-overview.js?v=0.62.0"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.67.1">
@@ -59,7 +59,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/game-prompt.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/card-hand.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/history-panel.css">
-<link rel="stylesheet" href="vendor/games-chest-ui/card-table.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/card-table.css?v=0.106.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/card-pile.css">
 </head><body class="gc-game-page" data-gc-page-scroll="main" data-gc-page-theme>
 <header data-gc-page-part="header" class="masthead gc-theme-header" data-gc-game-header><h1 data-gc-header-brand><img src="logo.svg?v=0.9.1" alt="" width="38" height="38"> Pan</h1>
@@ -163,16 +163,7 @@
     </header>
     <div class="settings-body">
       <div class="settings-section">
-        <div class="setting-item">
-          <div class="setting-row">
-            <label for="play-pace"><span class="setting-caption"><span data-t="Tempo gry"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
-            <button type="button" class="setting-info gc-dialog-button" aria-controls="pace-note" aria-expanded="false" data-label="Informacje o ustawieniu">ⓘ</button>
-          </div>
-          <div class="setting-select">
-              <select id="play-pace"><option value="fast" data-t="Szybkie"></option><option value="normal" data-t="Normalne"></option><option value="slow" data-t="Wolne"></option></select>
-          </div>
-          <p id="pace-note" class="setting-description" data-t="Opis tempa Pana" hidden></p>
-        </div>
+        <div data-gc-settings-pace></div>
         <div class="setting-item">
           <div class="setting-row">
             <label for="finish-mode"><span class="setting-caption"><span data-t="Po pozbyciu się kart"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
@@ -193,13 +184,8 @@
           </div>
           <p id="move-limit-note" class="setting-description" data-t="Opis limitu Pana" hidden></p>
         </div>
-        <div class="setting-item">
-          <div class="setting-row">
-            <label><input id="two-rows" type="checkbox"><span class="setting-caption"><span data-t="Karty w dwóch rzędach"></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
-            <button type="button" class="setting-info gc-dialog-button" aria-controls="hand-note" aria-expanded="false" data-label="Informacje o ustawieniu">ⓘ</button>
-          </div>
-          <p id="hand-note" class="setting-description" data-t="Powyżej 16 kart zawsze pokazujemy dwa rzędy." hidden></p>
-        </div>
+        <div id="hand-layout" data-gc-settings-hand></div>
+        <div data-gc-settings-side></div>
         <div class="setting-item" data-gc-settings-undo>
           <div class="setting-row">
             <label><input id="show-history" type="checkbox"><span class="setting-caption"><span data-t="Cofnij i przywróć" data-gc-settings-undo-label></span><small class="setting-timing" data-t="Działa od razu"></small></span></label>
@@ -251,7 +237,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.15.0</span>
+    <span id="footer-version" translate="no">v1.16.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

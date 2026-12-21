@@ -1,12 +1,12 @@
-import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js';
 import { renderCardPile } from './vendor/games-chest-ui/card-pile.js';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.106.0';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.106.0';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.14.2';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1';
+import { mountCardSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.106.0';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
@@ -31,6 +31,8 @@ const moveLimits = [300, 600, 0];
 const defaults = { handLayout: 'fan', finishInBackground: true, moveLimit: 300, difficulty: 'medium', pace: 'normal', showMoveHistory: false, avatarEditingLocked: false, names: ['', '', '', ''], language: 'pl', theme: 'sage', contrast: false, large: false, undo: false, players: 4, lowestRank: 9 };
 const profile = read(profileKey, {});
 let prefs = { ...defaults, ...profile.prefs };
+if (!Object.hasOwn(paces, prefs.pace)) prefs.pace = defaults.pace;
+if (prefs.handLayout !== 'rows') prefs.handLayout = defaults.handLayout;
 let results = profile.results ?? {};
 const newId = () => globalThis.crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4)), value => value.toString(16)).join('-');
 const saved = read(boardKey, {});
@@ -328,6 +330,10 @@ function paintMoves() {
 function render() {
   const focusedAvatar = document.activeElement?.closest('#table .player-avatar-button');
   gameSettings.render(prefs.language);
+  cardSettings.render({
+    language: prefs.language, handLayout: prefs.handLayout, pace: prefs.pace,
+    handHelp: t('Powyżej 16 kart zawsze pokazujemy dwa rzędy.'), paceHelp: t('Opis tempa Pana')
+  });
   closeMoveChoice();
   clearTimeout(timer);
   if (finishAtMoveLimit(game, prefs.moveLimit)) { recordResult(); save(); }
@@ -347,7 +353,6 @@ function render() {
   $('contrast').setAttribute('aria-label', t('Wysoki kontrast'));
   $('contrast').setAttribute('aria-pressed', prefs.contrast);
   $('large').checked = prefs.large;
-  $('two-rows').checked = prefs.handLayout === 'rows';
   $('show-history').checked = prefs.undo;
   $('show-move-history').checked = prefs.showMoveHistory;
   $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
@@ -355,7 +360,6 @@ function render() {
   $('lock-avatar-editing-note').textContent = avatarEditingText('detail', prefs.language);
   $('finish-mode').value = prefs.finishInBackground ? 'background' : 'watch';
   $('move-limit').value = String(prefs.moveLimit);
-  $('play-pace').value = prefs.pace;
   $('language').value = prefs.language;
   updateThemeTrigger(themeName(prefs.theme), t('Motyw'));
   const full = $('game-area').classList.contains('expanded');
@@ -476,11 +480,13 @@ const updateThemeTrigger = GamesChestThemeGallery.mountTrigger($('theme'), { dia
 $('contrast').onclick = () => updatePrefs({ contrast: !prefs.contrast });
 $('large').onchange = event => updatePrefs({ large: event.target.checked });
 $('show-history').onchange = event => updatePrefs({ undo: event.target.checked });
-$('two-rows').onchange = e => updatePrefs({ handLayout: e.target.checked ? 'rows' : 'fan' });
 $('show-move-history').onchange = event => updatePrefs({ showMoveHistory: event.target.checked });
 $('finish-mode').onchange = event => updatePrefs({ finishInBackground: event.target.value === 'background' });
 $('move-limit').onchange = event => updatePrefs({ moveLimit: Number(event.target.value) });
-$('play-pace').onchange = event => updatePrefs({ pace: event.target.value });
+const cardSettings = mountCardSettings($('settings'), {
+  onLayout: value => updatePrefs({ handLayout: value }),
+  onPace: value => updatePrefs({ pace: value })
+});
 const gameSettings = mountSettingsDialog($('settings'), {
   sharedWindow: true,
   opener: $('settings-button'),
@@ -543,6 +549,7 @@ function historyStep(source, destination) {
 }
 $('undo').onclick = () => historyStep(past, future);
 $('redo').onclick = () => historyStep(future, past);
+bindGamePageOrientation(document.body);
 bindGamePageFullscreen(document.body, {
   useNative: () => false,
   onChange(active) {
