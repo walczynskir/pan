@@ -10,7 +10,7 @@
     "test:gallery": "node node_modules/@games-chest/ui/bin/game-ui.mjs test-gallery",
     "check:ui-latest": "node node_modules/@games-chest/ui/bin/game-ui.mjs latest"
   },
-  "version": "1.18.0",
+  "version": "1.18.1",
   "gamesChestUI": {
     "pageLayout": {
       "checkProgressGap": true
@@ -22,7 +22,7 @@
     "footer": {}
   },
   "devDependencies": {
-    "@games-chest/ui": "github:walczynskir/games-chest-ui#8445c53a1695b3468b05b3e074e1905e81a5bf21",
+    "@games-chest/ui": "github:walczynskir/games-chest-ui#938ef07519f7295aeaa93f2b65420fec2b7bd3e9",
     "playwright": "1.58.2"
   }
 }

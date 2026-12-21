@@ -1,3 +1,7 @@
+## 1.18.1
+
+- Gra sprawdza manifest instalacji w sieci. Bez dostępu do sieci korzysta z ostatniej poprawnej kopii.
+
 ## 1.18.0
 
 - Imiona i awatary można zawsze zmienić w Ustawieniach, także po ukryciu portretów i wczytaniu starszej kopii z blokadą edycji. Usunęliśmy blokadę z Ustawień i z edytora.
