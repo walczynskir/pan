@@ -5,8 +5,8 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.106.0';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=1.14.2';
-import { mountCardSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.106.0';
+import { text } from './pan-copy.js?v=1.17.0';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.107.0';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
@@ -28,7 +28,7 @@ const paces = {
   slow: { move: 1200, take: 2400 }
 };
 const moveLimits = [300, 600, 0];
-const defaults = { handLayout: 'fan', finishInBackground: true, moveLimit: 300, difficulty: 'medium', pace: 'normal', showMoveHistory: false, avatarEditingLocked: false, names: ['', '', '', ''], language: 'pl', theme: 'sage', contrast: false, large: false, undo: false, players: 4, lowestRank: 9 };
+const defaults = { handLayout: 'fan', finishInBackground: true, moveLimit: 300, difficulty: 'medium', pace: 'normal', showMoveHistory: false, showAvatars: true, avatarEditingLocked: false, names: ['', '', '', ''], language: 'pl', theme: 'sage', contrast: false, large: false, undo: false, players: 4, lowestRank: 9 };
 const profile = read(profileKey, {});
 let prefs = { ...defaults, ...profile.prefs };
 if (!Object.hasOwn(paces, prefs.pace)) prefs.pace = defaults.pace;
@@ -64,7 +64,7 @@ const avatarEditor = createAvatarEditor({
         return true;
       } catch { return false; }
     },
-    focusWhenLocked: '#settings-button:not([data-gc-folded]), #gc-toolbar-more'
+    focusWhenLocked: '#lock-avatar-editing'
   },
   onSave: render, onOpen: () => clearTimeout(timer), onClose: scheduleComputer
 });
@@ -248,7 +248,7 @@ function renderSeat(hand, player) {
   const valueLabel = loser ? 'Pan' : hand.length ? t('Karty: {count}').replace('{count}', hand.length) :
     place ? t('Miejsce {place}').replace('{place}', place) : t('Bez kart');
   const seat = createCardTableSeat({
-    place: places[game.hands.length][player], name: playerName(player), avatar: avatarEditor.avatar(player),
+    place: places[game.hands.length][player], name: playerName(player), avatar: avatarEditor.thumbnail(player),
     active: !isFinished(game) && game.turn === player,
     cards: player ? Math.min(hand.length, 7) : 0, move: lastAction(player),
     showCount: !!hand.length && !loser, valueLabel,
@@ -328,7 +328,6 @@ function paintMoves() {
 }
 
 function render() {
-  const focusedAvatar = document.activeElement?.closest('#table .player-avatar-button');
   gameSettings.render(prefs.language);
   cardSettings.render({
     language: prefs.language, handLayout: prefs.handLayout, pace: prefs.pace,
@@ -355,9 +354,7 @@ function render() {
   $('large').checked = prefs.large;
   $('show-history').checked = prefs.undo;
   $('show-move-history').checked = prefs.showMoveHistory;
-  $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
-  $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
-  $('lock-avatar-editing-note').textContent = avatarEditingText('detail', prefs.language);
+  seatSettings.render(prefs, game.hands.map((_, player) => player));
   $('finish-mode').value = prefs.finishInBackground ? 'background' : 'watch';
   $('move-limit').value = String(prefs.moveLimit);
   $('language').value = prefs.language;
@@ -380,7 +377,6 @@ function render() {
   $('table-players').replaceChildren(...game.hands.map(renderSeat));
   renderPile(turn && take > 0);
   const orderedHand = game.hands[0].slice().sort(compareRanks);
-  if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
   renderHistory();
   const hint = !game.pile.length ? 'Zagraj kartę otwarcia' : !plays.length ? 'Weź karty ze stosu' : 'Kliknij kartę poniżej stołu, aby ją zagrać.';
   let status = turn ? t(hint) : t('Gra {player}').replace('{player}', playerName(game.turn));
@@ -483,6 +479,11 @@ $('show-history').onchange = event => updatePrefs({ undo: event.target.checked }
 $('show-move-history').onchange = event => updatePrefs({ showMoveHistory: event.target.checked });
 $('finish-mode').onchange = event => updatePrefs({ finishInBackground: event.target.value === 'background' });
 $('move-limit').onchange = event => updatePrefs({ moveLimit: Number(event.target.value) });
+const seatSettings = mountSeatSettings($('settings'), {
+  table: document.querySelector('.gc-card-panel > .gc-card-table'), editor: avatarEditor, avatarEditingText,
+  onVisible: value => updatePrefs({ showAvatars: value }),
+  onLocked: value => updatePrefs({ avatarEditingLocked: value })
+});
 const cardSettings = mountCardSettings($('settings'), {
   onLayout: value => updatePrefs({ handLayout: value }),
   onPace: value => updatePrefs({ pace: value })
@@ -520,7 +521,6 @@ function showDrawChoice() {
 }
 
 document.addEventListener('click', event => {
-  if (event.target.closest('.player-avatar-button')) { closeMoveChoice(); return; }
   if (!moveChoice || $('move-choices').contains(event.target) || event.target.closest('.quartet-shortcut, #hand button')) return;
   event.preventDefault();
   event.stopPropagation();
@@ -680,7 +680,6 @@ const renderHelp = GamesChestHelpDialog.mount($('help'), {
   },
   restoreFocus: () => GamesChestToolbar.focus($('help-button')),
 });
-$('lock-avatar-editing').onchange = ({ target }) => updatePrefs({ avatarEditingLocked: target.checked });
 function start() {
   game = deal(prefs);
   activeDifficulty = prefs.difficulty;
@@ -757,14 +756,17 @@ const moveLimitSchema = { ...difficultySchema, options: {
 const avatarSchema = { ...moveLimitSchema, options: {
   ...moveLimitSchema.options, avatarEditingLocked: value => typeof value === 'boolean'
 } };
-const schema = { ...avatarSchema, options: {
+const layoutSchema = { ...avatarSchema, options: {
   ...avatarSchema.options, handLayout: value => ['fan', 'rows'].includes(value)
 } };
+const schema = { ...layoutSchema, options: {
+  ...layoutSchema.options, showAvatars: value => typeof value === 'boolean'
+} };
 function parseBackup(source) {
-  for (const candidate of [schema, avatarSchema, moveLimitSchema, difficultySchema, namesSchema, paceSchema, legacySchema]) {
+  for (const candidate of [schema, layoutSchema, avatarSchema, moveLimitSchema, difficultySchema, namesSchema, paceSchema, legacySchema]) {
     try {
       const backup = GamesChestBackup.parse(source, candidate);
-      return { ...backup, preferences: { ...defaults, ...backup.preferences } };
+      return { ...backup, preferences: { ...defaults, showAvatars: prefs.showAvatars, ...backup.preferences } };
     } catch (error) {
       if (error.code !== 'invalid' || candidate === legacySchema) throw error;
     }
