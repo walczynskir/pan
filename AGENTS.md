@@ -52,7 +52,6 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły gry op
 
 - Etykiety aktywnych pól w Ustawieniach, ich wartości i tekst terminu zastosowania opcji korzystają z głównego koloru tekstu aktywnego motywu. Termin wyróżnia mniejsza czcionka. Arkusz `shared-settings.css` pochodzi z modułu `settings` w `@games-chest/ui`.
 
-- Moduł `players` dostarcza portrety i edytor. Ustawienia i edytor udostępniają blokadę edycji awatarów i imion. Po włączeniu ukrywaj ołówki we wszystkich widokach i zachowuj portrety bez akcji. Edycję można przywrócić w Ustawieniach.
 
 - Typografię, obramowania i kolory wspólnych kontrolek nagłówka, paska postępów, belki i okien określa `@games-chest/ui`. Arkusze gry mapują paletę na własną planszę, stół i kontrolki rozgrywki.
 
@@ -88,4 +87,4 @@ Od UI 0.86.0 Pan używa `card-table` z kwadratowym suknem, `playing-card`, `card
 
 - Od Games Chest UI 0.106.0 w grach z ręką i stołem używaj `mountCardSettings` z modułu `settings` przed `mountSettingsDialog`. Załaduj `level-slider`. Zachowaj identyfikatory układu `fan` i `rows` oraz tempa `slow`, `normal` i `fast`. Podłącz `bindGamePageOrientation(document.body)` i dodaj `data-gc-settings-side` w Ustawieniach. Przy `data-gc-split-toolbar` w niskim pełnym ekranie ręka i górna belka zmieniają stronę razem. Sprawdź obie strony po obrocie z A+ i RTL, odtworzenie zapisu oraz dostęp do kart.
 
-- Od Games Chest UI 0.107.0 w 3–5–8, Tysiącu i Panu montuj `mountSeatSettings` z modułu `settings` przed `mountSettingsDialog`. Dodaj w oknie kontener `[data-gc-settings-seats]`. Wywołuj `seatSettings.render(prefs, playerIds)` po zmianie ustawień lub obsady. Przy stole przekazuj `editor.thumbnail(player)`. Domyślne `showAvatars: true` daje portrety 24 px, a `false` zostawia podpisy, wartości i oznaczenie tury. Blokada edycji pozostaje niezależna. Ustaw `focusWhenLocked` na `#lock-avatar-editing`. Zapisuj preferencję w profilu i kopii. Przy imporcie starszej kopii bez tego pola zachowaj bieżący wybór.
+- Od UI 0.108.0 w Kierkach, 3–5–8, Tysiącu i Panu edycja graczy jest dostępna wyłącznie w Ustawieniach. Przed `mountSettingsDialog` użyj `mountSeatSettings` z kontenerem `[data-gc-settings-seats]` i funkcją `onVisible`. Przekaż `saveName(player, name)` do `createAvatarEditor`. Pomiń `editing` i `onLocked`. Wywołuj `seatSettings.render({ language, showAvatars }, playerIds)`. Na stole używaj `editor.thumbnail(player)`. Ukrycie portretów 24 px zachowuje zdjęcia i dostęp do edycji. Zapisuj widoczność portretów w profilu i kopii. Przy imporcie starszej kopii pomijaj dawną blokadę po sprawdzeniu jej typu i zachowuj bieżącą widoczność, gdy w kopii brakuje tej opcji. Sprawdź zapis, anulowanie, powrót fokusu i edycję po imporcie z dawną blokadą.

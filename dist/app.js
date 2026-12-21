@@ -2,11 +2,11 @@ import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js';
 import { renderCardPile } from './vendor/games-chest-ui/card-pile.js';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.106.0';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.106.0';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.108.0';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.17.0';
-import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.107.0';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.108.0';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
@@ -28,9 +28,10 @@ const paces = {
   slow: { move: 1200, take: 2400 }
 };
 const moveLimits = [300, 600, 0];
-const defaults = { handLayout: 'fan', finishInBackground: true, moveLimit: 300, difficulty: 'medium', pace: 'normal', showMoveHistory: false, showAvatars: true, avatarEditingLocked: false, names: ['', '', '', ''], language: 'pl', theme: 'sage', contrast: false, large: false, undo: false, players: 4, lowestRank: 9 };
+const defaults = { handLayout: 'fan', finishInBackground: true, moveLimit: 300, difficulty: 'medium', pace: 'normal', showMoveHistory: false, showAvatars: true, names: ['', '', '', ''], language: 'pl', theme: 'sage', contrast: false, large: false, undo: false, players: 4, lowestRank: 9 };
 const profile = read(profileKey, {});
 let prefs = { ...defaults, ...profile.prefs };
+delete prefs.avatarEditingLocked;
 if (!Object.hasOwn(paces, prefs.pace)) prefs.pace = defaults.pace;
 if (prefs.handLayout !== 'rows') prefs.handLayout = defaults.handLayout;
 let results = profile.results ?? {};
@@ -52,19 +53,15 @@ const avatarEditor = createAvatarEditor({
   storageKey: 'games-chest-pan.avatar.v1', buttonPrefix: 'edit-avatar-',
   playerName, defaultName, language: () => prefs.language, translate: key => t(key),
   getName: player => prefs.names[player] ?? '',
-  editing: {
-    isLocked: () => prefs.avatarEditingLocked,
-    save(player, { name, locked }) {
-      const names = prefs.names.slice();
-      names[player] = Array.from(name.trim()).slice(0, 16).join('');
-      const next = { ...prefs, names, avatarEditingLocked: locked };
-      try {
-        localStorage.setItem(profileKey, JSON.stringify({ prefs: next, results }));
-        prefs = next;
-        return true;
-      } catch { return false; }
-    },
-    focusWhenLocked: '#lock-avatar-editing'
+  saveName(player, name) {
+    const names = prefs.names.slice();
+    names[player] = Array.from(name.trim()).slice(0, 16).join('');
+    const next = { ...prefs, names };
+    try {
+      localStorage.setItem(profileKey, JSON.stringify({ prefs: next, results }));
+      prefs = next;
+      return true;
+    } catch { return false; }
   },
   onSave: render, onOpen: () => clearTimeout(timer), onClose: scheduleComputer
 });
@@ -481,8 +478,7 @@ $('finish-mode').onchange = event => updatePrefs({ finishInBackground: event.tar
 $('move-limit').onchange = event => updatePrefs({ moveLimit: Number(event.target.value) });
 const seatSettings = mountSeatSettings($('settings'), {
   table: document.querySelector('.gc-card-panel > .gc-card-table'), editor: avatarEditor, avatarEditingText,
-  onVisible: value => updatePrefs({ showAvatars: value }),
-  onLocked: value => updatePrefs({ avatarEditingLocked: value })
+  onVisible: value => updatePrefs({ showAvatars: value })
 });
 const cardSettings = mountCardSettings($('settings'), {
   onLayout: value => updatePrefs({ handLayout: value }),
@@ -759,13 +755,16 @@ const avatarSchema = { ...moveLimitSchema, options: {
 const layoutSchema = { ...avatarSchema, options: {
   ...avatarSchema.options, handLayout: value => ['fan', 'rows'].includes(value)
 } };
-const schema = { ...layoutSchema, options: {
+const lockedSchema = { ...layoutSchema, options: {
   ...layoutSchema.options, showAvatars: value => typeof value === 'boolean'
 } };
+const { avatarEditingLocked, ...currentOptions } = lockedSchema.options;
+const schema = { ...lockedSchema, options: currentOptions };
 function parseBackup(source) {
-  for (const candidate of [schema, layoutSchema, avatarSchema, moveLimitSchema, difficultySchema, namesSchema, paceSchema, legacySchema]) {
+  for (const candidate of [schema, lockedSchema, layoutSchema, avatarSchema, moveLimitSchema, difficultySchema, namesSchema, paceSchema, legacySchema]) {
     try {
       const backup = GamesChestBackup.parse(source, candidate);
+      delete backup.preferences.avatarEditingLocked;
       return { ...backup, preferences: { ...defaults, showAvatars: prefs.showAvatars, ...backup.preferences } };
     } catch (error) {
       if (error.code !== 'invalid' || candidate === legacySchema) throw error;

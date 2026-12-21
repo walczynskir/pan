@@ -42,4 +42,4 @@ W niskim poziomym pełnym ekranie opcja „Sterowanie w poziomie” przenosi rę
 
 ## Gracze przy stole
 
-W Ustawieniach opcja „Pokazuj awatary przy stole” przełącza między portretami 24 px i samymi podpisami. Aby zmienić imię lub zdjęcie, wybierz gracza w Ustawieniach. Ukrycie portretów zachowuje zdjęcia i dostęp do edycji. Blokadę edycji można włączyć osobno.
+W Ustawieniach opcja „Pokazuj awatary przy stole” przełącza między portretami 24 px i samymi podpisami. Aby zmienić imię lub zdjęcie, wybierz gracza w Ustawieniach. Ukrycie portretów zachowuje zdjęcia i dostęp do edycji.
