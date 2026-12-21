@@ -1,3 +1,7 @@
+## 1.18.2
+
+- Wspólna obsługa objaśnień opcji pod ⓘ i zwijanie ich przy zamykaniu okna.
+
 ## 1.18.1
 
 - Gra sprawdza manifest instalacji w sieci. Bez dostępu do sieci korzysta z ostatniej poprawnej kopii.
