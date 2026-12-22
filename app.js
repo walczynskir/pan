@@ -688,36 +688,31 @@ function finishPilePress(activate) {
   }
 }
 
-const pileTable = pile.closest('.gc-card-table__felt');
-pileTable.addEventListener('pointerdown', event => {
+// card-pile targets only visible cards. Capture the gesture on the stable
+// button because its child cards are replaced when the preview opens.
+pile.addEventListener('pointerdown', event => {
   if (moveChoice || !event.isPrimary || event.button !== 0 || pile.disabled) return;
-  const insidePile = pile.contains(event.target);
-  if (!insidePile && event.target.closest('button')) return;
   event.preventDefault();
   pilePointerClick = false;
-  if (insidePile && event.pointerType === 'mouse') pile.focus({ preventScroll: true });
-  (insidePile ? pile : pileTable).setPointerCapture(event.pointerId);
-  startPilePress({ pointerId: event.pointerId, x: event.clientX, y: event.clientY,
-    onCards: insidePile });
+  if (event.pointerType === 'mouse') pile.focus({ preventScroll: true });
+  pile.setPointerCapture(event.pointerId);
+  startPilePress({ pointerId:event.pointerId, x:event.clientX, y:event.clientY });
 });
-pileTable.addEventListener('pointermove', event => {
+pile.addEventListener('pointermove', event => {
   if (pilePress?.pointerId !== event.pointerId || !pilePreview.hidden) return;
   if (Math.hypot(event.clientX - pilePress.x, event.clientY - pilePress.y) > 12) finishPilePress(false);
 });
-pileTable.addEventListener('pointerup', event => {
+pile.addEventListener('pointerup', event => {
   if (pilePress?.pointerId !== event.pointerId) return;
-  const bounds = pile.getBoundingClientRect();
-  pilePointerClick = pilePress.onCards && pilePreview.hidden &&
-    event.clientX >= bounds.left && event.clientX <= bounds.right &&
-    event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+  pilePointerClick = pilePreview.hidden && pile.contains(document.elementFromPoint(event.clientX, event.clientY));
   finishPilePress(false);
 });
 for (const type of ['pointercancel', 'lostpointercapture']) {
-  pileTable.addEventListener(type, event => {
+  pile.addEventListener(type, event => {
     if (pilePress?.pointerId === event.pointerId) finishPilePress(false);
   });
 }
-pileTable.addEventListener('contextmenu', event => event.preventDefault());
+pile.addEventListener('contextmenu', event => event.preventDefault());
 pile.addEventListener('keydown', event => {
   if (event.key === ' ' || event.key === 'Enter') {
     event.preventDefault();

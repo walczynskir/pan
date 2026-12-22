@@ -91,7 +91,6 @@ dialog::backdrop { background: #101e1bb0; }
 :root[data-theme="contrast"] #match-result .pan-result:not([hidden]) { background: #111; }
 
 .deal-info { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: .9rem; }
-#table .gc-card-table__felt { touch-action: none; -webkit-touch-callout: none; }
 #actions > button, #move-choices button, .quartet-shortcut {
   flex: 1 1 0; min-inline-size: 0; padding: 2px 3px; font-size: .86rem;
   font-weight: 700; border-radius: var(--palette-control-radius); overflow-wrap: anywhere;
