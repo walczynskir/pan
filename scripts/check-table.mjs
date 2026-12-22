@@ -180,14 +180,14 @@ try {
     assert.deepEqual(after.hands[0],game.hands[0].concat(game.pile.slice(-amount)));
     await check(true);
     const south = page.locator('[data-gc-card-seat="south"]');
-    assert.equal(await south.locator('.taken-preview .gc-playing-card').count(),Math.min(3,amount));
+    assert.equal(await south.locator('.move-preview .gc-playing-card').count(),Math.min(3,amount));
     if (amount > 3) {
-      await south.locator('.taken-count').tap();
-      await page.waitForSelector('#taken-dialog[open]');
-      assert.equal(await page.locator('#taken-list li').count(),amount);
+      await south.locator('.move-count').tap();
+      await page.waitForSelector('#move-cards-dialog[open]');
+      assert.equal(await page.locator('#move-cards-list li').count(),amount);
       const cardLabels = cards => cards.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
-      const details = await cardLabels(page.locator('#taken-list .gc-playing-card'));
-      assert.deepEqual(await cardLabels(south.locator('.taken-preview .gc-playing-card')),details.slice(0,3));
+      const details = await cardLabels(page.locator('#move-cards-list .gc-playing-card'));
+      assert.deepEqual(await cardLabels(south.locator('.move-preview .gc-playing-card')),details.slice(0,3));
       await page.keyboard.press('Escape');
       await page.waitForSelector('[data-gc-card-seat="south"] button.gc-player-seat__status:focus');
     } else {
@@ -202,7 +202,7 @@ try {
   await checkEmptyFelt();
   await page.tap('#pile');
   assert.equal((await saved()).pile.length,1);
-  assert.equal(await page.locator('[data-gc-card-seat="south"] .taken-preview .gc-playing-card').count(),2);
+  assert.equal(await page.locator('[data-gc-card-seat="south"] .move-preview .gc-playing-card').count(),2);
 
   await page.setViewportSize({width:394,height:774});
   const manyDraws = await load(4,'ar',4,true,false);
@@ -212,16 +212,16 @@ try {
   }));
   await page.evaluate(({game,boardKey}) => localStorage.setItem(boardKey, JSON.stringify({game})), {game:manyDraws,boardKey});
   await page.reload();
-  await page.waitForSelector('.taken-preview');
+  await page.waitForSelector('.move-preview');
   await page.tap('#fullscreen');
   for (const size of [{width:320,height:640},{width:568,height:300}]) {
     await page.setViewportSize(size);
     await check(true);
-    assert.deepEqual(await page.locator('.taken-preview').evaluateAll(previews => previews.map(preview => preview.children.length)),[1,3,2,3]);
+    assert.deepEqual(await page.locator('.move-preview').evaluateAll(previews => previews.map(preview => preview.children.length)),[1,3,2,3]);
     const east = page.locator('[data-gc-card-seat="east"]');
     await east.getByRole('button').press('Enter');
-    await page.waitForSelector('#taken-dialog[open]');
-    assert.equal(await page.locator('#taken-list li').count(),4);
+    await page.waitForSelector('#move-cards-dialog[open]');
+    assert.equal(await page.locator('#move-cards-list li').count(),4);
     await page.keyboard.press('Escape');
   }
   // Only the opening card remains. The preview opens immediately on press.
@@ -321,14 +321,27 @@ try {
   state.hands.push(deck.filter(id => !state.hands[0].includes(id)));
   await page.evaluate(({state,boardKey}) => localStorage.setItem(boardKey, JSON.stringify({game:state})),{state,boardKey});
   await page.reload();
+  const south = page.locator('[data-gc-card-seat="south"]');
   await page.tap('.quartet-shortcut:first-child');
   assert.equal((await saved()).pile.length,4);
+  assert.equal(await south.locator('.move-preview .gc-playing-card').count(),3);
+  assert.equal(await south.locator('.move-count').count(),0);
   await page.tap('#undo');
   await page.tap('.quartet-shortcut:last-child');
   assert.equal((await saved()).pile.length,5);
+  assert.equal(await south.locator('.move-preview .gc-playing-card').count(),3);
+  assert.equal(await south.locator('.move-count').textContent(),'4×');
+  await south.locator('.move-count').tap();
+  await page.waitForSelector('#move-cards-dialog[open]');
+  assert.match(await page.locator('#move-cards-title').textContent(),/Zagrane karty/);
+  assert.equal(await page.locator('#move-cards-list li').count(),4);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[data-gc-card-seat="south"] button.gc-player-seat__status:focus');
   await page.tap('#undo');
   await page.locator('#hand button:enabled').last().press('Enter');
   assert.equal((await saved()).pile.length,2);
+  assert.equal(await south.locator('.move-preview .gc-playing-card').count(),1);
+  assert.equal(await south.locator('.move-count').count(),0);
   assert.deepEqual(errors,[]);
   console.log(engine,'Gesty, wznowienie, ustawienia, nowe rozdania, komplety i klawiatura OK');
 } finally {

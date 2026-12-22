@@ -1,3 +1,7 @@
+## 1.22.0
+
+- Przy graczu widać również zagrane karty. Licznik „4×” otwiera listę wszystkich kart kompletu.
+
 ## 1.21.0
 
 - Przy graczu widać do trzech ostatnio dobranych kart. Przy większym dobraniu licznik otwiera pełną listę.

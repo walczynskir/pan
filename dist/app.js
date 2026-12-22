@@ -5,7 +5,7 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.108.0';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=1.20.0';
+import { text } from './pan-copy.js?v=1.22.0';
 import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.108.0';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
@@ -293,19 +293,20 @@ const places = {
   3: ['south', 'west', 'east'],
   4: ['south', 'west', 'north', 'east']
 };
+const movePreviewLimit = 3;
 
 function lastAction(player) {
   const move = game.lastMoves?.[player] ?? (game.lastMove?.player === player ? game.lastMove : null);
   if (!move || !showLastPlay(game, player)) return;
-  if (move.cards?.length) {
-    const { index, suit } = cardData(move.cards.at(-1));
-    return { type: 'card', label: move.cards.length > 1 ? move.cards.length + '×' + index : index + suit, suit };
-  }
-  const action = { type: 'pass', label: '+' + move.take };
-  if (move.takenCards?.length) action.takenCards = move.takenCards.slice().sort(compareRanks);
-  if (move.take > 3 && action.takenCards) {
-    action.inspectLabel = playerName(player) + ' · ' + t('Pokaż dobrane karty') + ' · ' + move.take;
-    action.onInspect = () => showTakenCards(player, action.takenCards);
+  const played = Boolean(move.cards?.length);
+  const cards = played ? move.cards : (move.takenCards ?? []).slice().sort(compareRanks);
+  const count = played ? cards.length : move.take;
+  const heading = t(played ? 'Zagrane karty' : 'Wzięte karty');
+  const label = played ? count + '×' : '+' + count;
+  const action = { type: played ? 'card' : 'pass', label, cards, heading };
+  if (count > movePreviewLimit && cards.length) {
+    action.inspectLabel = playerName(player) + ' · ' + t(played ? 'Pokaż zagrane karty' : 'Pokaż dobrane karty') + ' · ' + count;
+    action.onInspect = () => showMoveCards(player, heading, cards);
   }
   return action;
 }
@@ -323,25 +324,25 @@ function renderSeat(hand, player) {
     showCount: !!hand.length && !loser, valueLabel,
     value: loser ? 'Pan' : hand.length || (['🥇', '🥈', '🥉'][place - 1] ?? '–')
   });
-  if (move?.takenCards) {
+  if (move?.cards.length) {
     const status = seat.querySelector('.gc-player-seat__status');
     const preview = document.createElement('span');
-    preview.className = 'taken-preview';
+    preview.className = 'move-preview';
     preview.dir = 'ltr';
-    const faces = move.takenCards.slice(0, 3).map(cardView);
+    const faces = move.cards.slice(0, movePreviewLimit).map(cardView);
     preview.append(...faces);
     status.replaceChildren(preview);
     if (move.onInspect) {
       const count = document.createElement('span');
-      count.className = 'taken-count';
+      count.className = 'move-count';
       count.textContent = move.label;
       preview.setAttribute('aria-hidden', 'true');
-      status.setAttribute('aria-controls', 'taken-dialog');
+      status.setAttribute('aria-controls', 'move-cards-dialog');
       status.append(count);
     } else {
       const group = seat.querySelector('.gc-player-seat__player');
       const labels = faces.map(face => face.getAttribute('aria-label'));
-      group.setAttribute('aria-label', [playerName(player), valueLabel, t('Wzięte karty'), ...labels].join(' · '));
+      group.setAttribute('aria-label', [playerName(player), valueLabel, move.heading, ...labels].join(' · '));
     }
   }
   if (loser) seat.classList.add('pan-loser');
@@ -354,21 +355,21 @@ function renderMove(node, move) {
   node.append(t('Wzięte karty') + ' · ' + move.take, ...cards.map(cardView));
 }
 
-let takenPlayer;
+let inspectedPlayer;
 
-function showTakenCards(player, cards) {
-  takenPlayer = player;
-  takenWindow.render({
-    heading: playerName(player) + ' · ' + t('Wzięte karty') + ' · ' + cards.length,
+function showMoveCards(player, heading, cards) {
+  inspectedPlayer = player;
+  moveCardsWindow.render({
+    heading: playerName(player) + ' · ' + heading + ' · ' + cards.length,
     closeLabel: t('Zamknij'),
   });
-  $('taken-list').replaceChildren(...cards.map(card => {
+  $('move-cards-list').replaceChildren(...cards.map(card => {
     const item = document.createElement('li');
     item.append(cardView(card));
     return item;
   }));
   clearTimeout(timer);
-  takenWindow.open();
+  moveCardsWindow.open();
 }
 
 function renderPile() {
@@ -693,11 +694,11 @@ for (const dialog of document.querySelectorAll('dialog')) {
   // Submitting the new-game form has already painted the new deal.
   dialog.addEventListener('close', dialog.id === 'new-dialog' ? scheduleComputer : render);
 }
-const takenWindow = GamesChestDialogWindow.mount($('taken-dialog'), {
+const moveCardsWindow = GamesChestDialogWindow.mount($('move-cards-dialog'), {
   accentHeader: true,
-  headingId: 'taken-title',
+  headingId: 'move-cards-title',
   restoreFocus() {
-    $('table-players').children[takenPlayer]?.querySelector('button.gc-player-seat__status')?.focus({ preventScroll: true });
+    $('table-players').children[inspectedPlayer]?.querySelector('button.gc-player-seat__status')?.focus({ preventScroll: true });
   },
 });
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => button.closest('dialog').close();
