@@ -1,6 +1,6 @@
 import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js';
-import { renderCardPile } from './vendor/games-chest-ui/card-pile.js';
+import { renderCardPile } from './vendor/games-chest-ui/card-pile.js?v=1.2.3';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.106.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.108.0';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
