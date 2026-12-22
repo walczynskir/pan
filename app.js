@@ -5,7 +5,7 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.108.0';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=1.17.0';
+import { text } from './pan-copy.js?v=1.19.3';
 import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.108.0';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
@@ -351,15 +351,13 @@ function renderPile(canDraw) {
   $('deck-info').textContent = t('Talia') + ' · ' + (count + game.hands.reduce((n, hand) => n + hand.length, 0));
   $('pile-count').textContent = t('Karty na stosie') + ' · ' + count;
   $('draw').disabled = !canDraw;
-  $('expand-pile').disabled = pile.disabled = !count;
+  pile.disabled = !count;
   displayPile(false);
 }
 
 function displayPile(open) {
   const cards = (game.pile.length ? game.pile : [game.openingCard ?? '9♥']).map(cardData);
   renderCardPile(pile, cards, open);
-  $('expand-pile').setAttribute('aria-expanded', String(open));
-  $('expand-pile').textContent = t(open ? 'Zwiń stos' : 'Rozłóż stos');
   const info = open ? cards.map(card => card.label).join(' · ') :
     cards.at(-1).label + ($('draw').disabled ? '' : ' · ' + t('Dotknij kart, aby dobrać'));
   pile.setAttribute('aria-label', $('pile-count').textContent + ' · ' + info);
@@ -665,7 +663,6 @@ function hidePile() {
   scheduleComputer();
 }
 
-$('expand-pile').onclick = () => pilePreview.hidden ? showPile() : hidePile();
 $('draw').onclick = () => { hidePile(); drawFromPile(); };
 
 function startPilePress(details) {
