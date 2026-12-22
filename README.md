@@ -30,7 +30,7 @@ Pierwsze miejsce daje wygraną i puchar. Miejsca pomiędzy pierwszym a ostatnim 
 
 Po pozbyciu się kart domyślnie komputery dogrywają w tle. W ustawieniach można włączyć oglądanie dalszych ruchów i wybrać limit 300, 600 lub brak limitu. Po osiągnięciu limitu przyznane miejsca zostają. Gdy karty mają już tylko komputery, jest 20% szans na remis między nimi. W pozostałych przypadkach losowanie wskazuje Pana z równą szansą dla każdego bota z kartami. Jeśli człowiek nadal ma karty, pozostali gracze kończą bez rozstrzygnięcia.
 
-Dotknięcie karty zagrywa jedną kartę. Skrót ×4 nad ręką zagrywa cały komplet. Krótkie dotknięcie stosu pozwala dobrać trzy karty albo wszystkie nad kartą otwarcia, a przytrzymanie stosu pokazuje jego zawartość. W ocenie końcówki poziom Trudny uwzględnia dostępne czwórki po obu stronach.
+Dotknięcie karty zagrywa jedną kartę. Skrót ×4 nad ręką zagrywa cały komplet. Puste sukno nie reaguje na dotknięcie ani przytrzymanie. Krótkie dotknięcie stosu pozwala dobrać trzy karty albo wszystkie nad kartą otwarcia, a przytrzymanie stosu pokazuje jego zawartość. W ocenie końcówki poziom Trudny uwzględnia dostępne czwórki po obu stronach.
 
 Gdy na stosie leży tylko karta otwarcia, można dołożyć jednym ruchem pozostałe trzy dziewiątki po 9♥ albo trzy siódemki po 7♥.
 

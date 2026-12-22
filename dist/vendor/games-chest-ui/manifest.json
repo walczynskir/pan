@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "1.2.1",
-  "revision": "ff50d62f96a3d901c652da1cba28224c9658053d",
+  "version": "1.2.2",
+  "revision": "8518453e044a48ee66674d02bd1dfe9d76308608",
   "game": "pan",
   "modules": [
     "backup",
@@ -101,7 +101,7 @@
     "shared-palettes.css": "6fb708222c827b6c5dee8775e019594312b2c71c58369da4a9043a30363d8dc6",
     "playing-card.css": "bbff295294080dbd7057784626418a04e1e3f2994050d088ecd1ca046c851a5f",
     "playing-card.js": "0e521bd6a75ade2fa39a17eac45663ac173874c3a81469598751d861a4e316e0",
-    "card-pile.css": "0ef24be46a94ad0b170e4766806d3c7645fcdf0370fc17160b25950e433f45b7",
+    "card-pile.css": "4c40963de990d6adc9bbadec623e7e1171ff7849c7131ab6e9c401b695876f65",
     "card-pile.js": "f18349b2ed8165f8259455787224706fce2916d9826e85a21600c7abec6ebad6",
     "card-hand.css": "f5dc668b7392dc2a33c31374e6bceb68b0f8b51227e15170355690ea25a05ee3",
     "card-hand.js": "853a22950d510d3537b5cf90074d812b6474efb7c2f0b467836549bba6b60389",

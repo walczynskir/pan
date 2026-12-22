@@ -1,3 +1,7 @@
+## 1.19.1
+
+- Dotknięcie lub przytrzymanie pustego sukna nie otwiera już podglądu ani wyboru liczby kart. Gesty działają na widocznych kartach stosu.
+
 ## 1.19.0
 
 - Animacje rozdawania, zagrywania, dobierania, cofania i przywracania kart z Games Chest UI 1.2.1. Przy zagraniu kompletu każda karta startuje ze swojego miejsca w ręce.

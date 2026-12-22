@@ -66,7 +66,7 @@ async function check(full) {
       if (r.right > felt.left + rim && r.left < felt.right - rim && r.bottom > felt.top + 1 && r.top < felt.bottom - 1) problems.push('overlap '+n.className);
       if (r.width && (r.left < rect($('#table')).left - 1 || r.right > rect($('#table')).right + 1)) problems.push('clipped player');
     }
-    if (full) for (const n of document.querySelectorAll('#pile, #actions button, .gc-hand-slot, #history-label')) {
+    if (full) for (const n of document.querySelectorAll('#pile > :not([hidden]) > :last-child, #actions button, .gc-hand-slot, #history-label')) {
       const r = rect(n);
       if (!r.width) continue;
       const x = r.x + (n.classList.contains('gc-hand-slot') ? 7 : r.width/2);
@@ -90,6 +90,38 @@ async function check(full) {
   if (issues.length) console.log(page.viewportSize(),issues);
   assert.deepEqual(issues, []);
 }
+async function checkEmptyFelt() {
+  // Probe both the old felt listener and the transparent margin reserved for the spread.
+  const points = await page.evaluate(() => {
+    const felt = document.querySelector('.gc-card-table__felt').getBoundingClientRect();
+    const box = document.querySelector('#pile').getBoundingClientRect();
+    const points = [(felt.left + box.left)/2, box.left + box.width*.12,
+      box.right - box.width*.12, (box.right + felt.right)/2].map(x => ({x, y:box.top + box.height/2}));
+    for (const {x,y} of points) {
+      const hit = document.elementFromPoint(x,y);
+      if (!hit.closest('.gc-card-table__felt') || hit.closest('#pile')) throw Error('Empty felt targets pile');
+    }
+    const preview = document.querySelector('#pile-preview');
+    window.previewChanges = 0;
+    new MutationObserver(() => window.previewChanges++).observe(preview, {attributes:true, attributeFilter:['hidden']});
+    return points;
+  });
+  const before = await saved();
+  for (const {x,y} of points) await page.touchscreen.tap(x,y);
+  if (engine === 'chromium') {
+    const session = await page.context().newCDPSession(page);
+    for (const point of points.slice(0,2)) {
+      await session.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[point]});
+      await page.waitForTimeout(330); // beyond the 240 ms hold threshold
+      await session.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+    }
+    await session.detach();
+  }
+  assert.equal(await page.evaluate(() => window.previewChanges),0);
+  assert.equal(await page.isVisible('#move-choices'),false);
+  assert.deepEqual(await saved(),before);
+}
+
 try {
   await page.addInitScript(() => localStorage.setItem('games-chest-pan-hide-welcome','true'));
   // Let the catalog finish loading its icons before the first fixture reload.
@@ -138,11 +170,25 @@ try {
   }
   await load(4,'pl',3,false,false);
   await page.tap('#fullscreen');
+  await checkEmptyFelt();
   await page.tap('#pile');
   assert.equal((await saved()).pile.length,1);
+  // Only the opening card remains. The preview opens immediately on press.
+  await page.setViewportSize({width:394,height:774});
+  await load(4,'ar',1,true,false);
+  await page.tap('#fullscreen');
+  for (const size of [{width:320,height:640},{width:568,height:300}]) {
+    await page.setViewportSize(size);
+    await waitLayout();
+    await checkEmptyFelt();
+    await page.tap('#pile');
+    assert.ok(await page.evaluate(() => window.previewChanges > 0));
+    assert.equal(await page.isVisible('#pile-preview'),false);
+  }
   await page.setViewportSize({width:394,height:774});
   await load(4,'pl',8,false,false);
   await page.tap('#fullscreen');
+  await checkEmptyFelt();
   if (engine === 'chromium') {
     const session = await page.context().newCDPSession(page);
     const {x,y,width,height} = await page.locator('#pile').boundingBox();
