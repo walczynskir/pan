@@ -18,6 +18,10 @@ W Ustawieniach można wybrać dwa rzędy zamiast wachlarza. Gdy w ręce jest wi�
 
 Kwadratowy stół, miejsca graczy, karty, stos i historia korzystają z Games Chest UI. Reguły, kolejność ruchów i zapis partii należą do Pana. Testy układu i dobierania uruchamiają polecenia `npm run test:table -- chromium` oraz `npm run test:table -- webkit`.
 
+Wspólny moduł `card-motion` pokazuje rozdanie, zagranie pojedynczych kart i kompletów, dobieranie oraz cofanie i przywracanie ruchów. Gra zapisuje ruch od razu. Obrót ekranu przerywa przelot i pokazuje aktualny układ kart. Wznowienie partii pomija rozdanie. Systemowe ograniczenie ruchu wyłącza animacje.
+
+Testy `npm run test:motion -- chromium` i `npm run test:motion -- webkit` obejmują A+, arabski RTL, pełny ekran, obrót i dobieranie wymuszające przejście z wachlarza do dwóch rzędów.
+
 Dialog ustawień korzysta ze [wspólnego szablonu Games Chest](../projekt/szablon-gry/README.md).
 
 Katalog motywów i ilustracje zaczerpnięto z Ośmiu Asów. Motywy z ilustracjami są nagrodami. Ogród odblokowuje pierwsza ukończona partia, Tropiki pierwsza wygrana, Pomarańczowy gaj trzy ukończenia, Plażę pięć ukończeń, Miedź i patynę pięć wygranych, a Nocne niebo dziesięć wygranych. Próg ukończeń uwzględnia także partie zamknięte po osiągnięciu limitu ruchów, a próg wygranych liczy tylko pierwsze miejsca. Reset widocznych statystyk zachowuje dorobek nagród.

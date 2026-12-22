@@ -1,3 +1,8 @@
+## 1.19.0
+
+- Animacje rozdawania, zagrywania, dobierania, cofania i przywracania kart z Games Chest UI 1.2.1. Przy zagraniu kompletu każda karta startuje ze swojego miejsca w ręce.
+- W niskim poziomie zakryte karty lecą do licznika gracza, gdy jego wachlarz jest ukryty. Gra respektuje systemowe ograniczenie ruchu.
+
 ## 1.18.2
 
 - Wspólna obsługa objaśnień opcji pod ⓘ i zwijanie ich przy zamykaniu okna.
