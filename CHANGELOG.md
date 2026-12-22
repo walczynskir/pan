@@ -1,3 +1,7 @@
+## 1.19.3
+
+- Podgląd kart otwiera się przez przytrzymanie stosu. Usunięto przycisk „Rozłóż stos”.
+
 ## 1.19.2
 
 - Podgląd stosu rozkłada karty w harmonijkę. Kolejne karty odsłaniają wartość i kolor poprzednich. Wierzchnia karta pozostaje w całości widoczna w złotej ramce.

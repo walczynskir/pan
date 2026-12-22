@@ -133,7 +133,9 @@ try {
     await check(false);
     await page.tap('#fullscreen');
     if (process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+'/'+engine+count+lang+size+'-closed.png'});
-    await page.tap('#expand-pile');
+    await page.focus('#pile');
+    await page.keyboard.down('Space');
+    await page.waitForSelector('#pile-preview:visible');
     for (const [width,height] of [[394,774],[774,394],[568,300],[320,568]]) {
       await page.setViewportSize({width,height});
       await waitLayout();
@@ -156,11 +158,8 @@ try {
       assert.notEqual(preview.top,'none');
       assert.ok(preview.indices.every(Boolean));
     }
-    await page.tap('#expand-pile');
-    await page.focus('#pile');
-    await page.keyboard.down('Space');
-    await page.waitForSelector('#pile-preview:visible');
     await page.keyboard.up('Space');
+    await page.waitForSelector('#pile-preview', {state:'hidden'});
     assert.equal((await saved()).pile.length,size);
     await page.tap('#history-label');
     await page.waitForSelector('#history-panel:visible');
@@ -205,6 +204,11 @@ try {
   await load(4,'pl',8,false,false);
   await page.tap('#fullscreen');
   await checkEmptyFelt();
+  await page.focus('#pile');
+  await page.keyboard.down('Enter');
+  await page.waitForSelector('#pile-preview:visible');
+  await page.keyboard.up('Enter');
+  await page.waitForSelector('#pile-preview', {state:'hidden'});
   if (engine === 'chromium') {
     const session = await page.context().newCDPSession(page);
     const {x,y,width,height} = await page.locator('#pile').boundingBox();
