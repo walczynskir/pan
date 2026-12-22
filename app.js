@@ -166,10 +166,89 @@ function recordResult() {
   results = { ...results, [id]: outcome };
 }
 
-function transact(move, human, source, paint = true) {
+const motion = GamesChestCardMotion.mount(document.querySelector('.gc-card-panel'));
+let moving;
+function backs(player) {
+  const seat = $('table-players').children[player];
+  const fan = seat.querySelectorAll('.gc-card-table__back');
+  // On low screens the north seat shows a count instead of a fan.
+  return fan[0]?.getClientRects().length ? fan : seat.querySelectorAll('.gc-player-value');
+}
+
+function dealCards() {
+  const hands = game.hands.map((cards, player) => ({
+    id: player, back: player !== 0,
+    cards: player ? cards : cards.slice().sort(compareRanks),
+    nodes: () => player ? backs(player) : $('hand').querySelectorAll('.gc-pc-hand')
+  }));
+  animate(() => motion.transition([], hands, render, { mode: 'deal', dealer: () => $('pile-cards') }));
+}
+
+// The engine mutates the hands in place. Keep only the identities needed to
+// compare zones, including all computer replies undone in a single step.
+function locations() {
+  const map = new Map();
+  game.hands.forEach((hand, player) => hand.forEach((card, index) => map.set(card, { player, index })));
+  game.pile.forEach((card, index) => map.set(card, { index }));
+  return map;
+}
+
+function snapshot(card, { player, index }) {
+  if (player === undefined) {
+    const layer = (pilePreview.hidden ? $('pile-cards') : pilePreview).children[index];
+    if (!layer) return null;
+    // The closed pile renders only its top face. Covered cards are plain layers.
+    const view = motion.capture(layer);
+    view.copy ??= GamesChestPlayingCard.face(cardData(card));
+    return { ...view, target: layer };
+  }
+  if (player === 0) {
+    const face = $('hand').querySelector('[data-card="' + card + '"] .gc-pc-hand');
+    return face && { ...motion.capture(face), target: face };
+  }
+  const fan = backs(player);
+  const back = fan[Math.min(index, fan.length - 1)];
+  return back && { ...motion.captureBack(back), target: fan[index] };
+}
+
+function animate(run) {
+  const current = run();
+  moving = current;
+  clearTimeout(timer);
+  current.finally(() => {
+    if (moving !== current) return;
+    moving = null;
+    scheduleComputer();
+  });
+}
+
+function renderMoveCards(before, mode) {
+  motion.cancel();
+  const transfers = [];
+  for (const [card, dest] of locations()) {
+    const src = before.get(card);
+    if (!src || src.player === dest.player) continue;
+    transfers.push({ card, dest, from: snapshot(card, src), flip: (src.player > 0) !== (dest.player > 0) });
+  }
+  // The new pile contains blank layers underneath its top card. Keep the
+  // former top visible until the incoming cards land.
+  const first = transfers.findIndex(t => t.dest.player === undefined);
+  const under = first >= 0 && transfers[first].dest.index > 0 && pilePreview.hidden
+    ? motion.capture($('pile-cards').lastElementChild) : null;
+  animate(() => {
+    render();
+    const moves = transfers.map(({ card, dest, from, flip }) => ({
+      from, to: snapshot(card, dest), flip
+    }));
+    if (under) moves[first].under = under;
+    return motion.play(moves, mode);
+  });
+}
+
+function transact(move, human, paint = true) {
   const before = human ? structuredClone(game) : null;
   const player = game.turn;
-  const origin = source?.getBoundingClientRect();
+  const zones = paint && locations();
   const previousPile = game.pile.slice();
   if (!move()) return false;
   const count = game.pile.length - previousPile.length;
@@ -183,29 +262,18 @@ function transact(move, human, source, paint = true) {
   recordResult();
   if (!paint) return true;
   save();
-  render();
-  if (count > 0 && origin?.width && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const duration = Math.min(340, paces[prefs.pace].move * .75);
-    $('pile-cards').querySelectorAll('.just-played').forEach((card, index) => {
-      const target = card.getBoundingClientRect();
-      const x = origin.x + (origin.width - target.width) / 2 - target.x;
-      const y = origin.y + (origin.height - target.height) / 2 - target.y;
-      card.animate([{ translate: x + 'px ' + y + 'px', opacity: .55 }, { translate: '0 0', opacity: 1 }],
-        { duration, delay: index * 14, fill: 'backwards', easing: 'ease-out' });
-    });
-  }
+  renderMoveCards(zones, count > 0 ? 'move' : 'collect');
   return true;
 }
 
 function computerMove(paint = true) {
   const choice = chooseComputerMove(game, activeDifficulty);
   const { cards, all } = choice;
-  const source = paint ? $('table-players').children[game.turn]?.querySelector('.gc-card-table__back') : null;
   return transact(() => {
     const moved = cards ? play(game, cards) : takeCards(game, all);
     if (moved) recordComputerChoice(game, choice);
     return moved;
-  }, false, source, paint);
+  }, false, paint);
 }
 
 function computerBatch() {
@@ -285,8 +353,6 @@ function renderPile(canDraw) {
   $('draw').disabled = !canDraw;
   $('expand-pile').disabled = pile.disabled = !count;
   displayPile(false);
-  const last = game.lastMove?.cards?.length ?? 0;
-  if (last) for (const layer of [...$('pile-cards').children].slice(-last)) layer.classList.add('just-played');
 }
 
 function displayPile(open) {
@@ -325,6 +391,7 @@ function paintMoves() {
 }
 
 function render() {
+  motion.cancel();
   gameSettings.render(prefs.language);
   cardSettings.render({
     language: prefs.language, handLayout: prefs.handLayout, pace: prefs.pace,
@@ -413,7 +480,7 @@ function renderPlayableHand(cards, plays, turn) {
     control.setAttribute('aria-label', t(group.length === 3 ? 'Zagraj trzy' : 'Zagraj cztery') + ' · ' + rank);
     control.onclick = () => {
       closeMoveChoice();
-      if (transact(() => play(game, group), true, control)) focusGameAction();
+      if (transact(() => play(game, group), true)) focusGameAction();
     };
     return control;
   }));
@@ -423,9 +490,8 @@ function renderPlayableHand(cards, plays, turn) {
   })), {
     layout: cards.length > 16 ? 'rows' : prefs.handLayout,
     onChoose(id) {
-      const control = [...row.querySelectorAll('button')].find(button => button.dataset.card === id);
       closeMoveChoice();
-      if (transact(() => play(game, [id]), true, control)) focusGameAction();
+      if (transact(() => play(game, [id]), true)) focusGameAction();
     }
   });
 }
@@ -461,7 +527,7 @@ document.addEventListener('gc-welcome-open', () => clearTimeout(timer));
 document.addEventListener('gc-welcome-close', scheduleComputer);
 function scheduleComputer() {
   clearTimeout(timer);
-  if (!moveChoice && !pilePress && $('pile-preview').hidden && !document.querySelector('dialog[open]') && !isFinished(game) && game.turn !== 0) {
+  if (!moving && !moveChoice && !pilePress && $('pile-preview').hidden && !document.querySelector('dialog[open]') && !isFinished(game) && game.turn !== 0) {
     if (!game.hands[0].length && prefs.finishInBackground) timer = setTimeout(computerBatch, 16);
     else timer = setTimeout(computerMove, paces[prefs.pace][game.lastMove?.take ? 'take' : 'move']);
   }
@@ -537,11 +603,12 @@ function drawFromPile() {
 }
 function historyStep(source, destination) {
   if (!source.length || isFinished(game)) return;
+  const zones = locations();
   destination.push(game);
   game = source.pop();
   recordResult();
   save();
-  render();
+  renderMoveCards(zones, source === past ? 'undo' : 'redo');
 }
 $('undo').onclick = () => historyStep(past, future);
 $('redo').onclick = () => historyStep(future, past);
@@ -569,7 +636,10 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !document.querySelector('dialog[open]') && $('game-area').classList.contains('expanded')) $('fullscreen').click();
 });
 
-for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', render);
+for (const dialog of document.querySelectorAll('dialog')) {
+  // Submitting the new-game form has already painted the new deal.
+  dialog.addEventListener('close', dialog.id === 'new-dialog' ? scheduleComputer : render);
+}
 const takenWindow = GamesChestDialogWindow.mount($('taken-dialog'), {
   accentHeader: true,
   headingId: 'taken-title',
@@ -684,7 +754,7 @@ function start() {
   future = [];
   historyPanel.reset();
   save();
-  render();
+  dealCards();
 }
 const playerSetup = GamesChestPlayerSetup.mount($('player-setup'), { minPlayers: playerCounts[0], maxPlayers: playerCounts.at(-1) });
 const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { sharedWindow: true });
@@ -814,4 +884,13 @@ $('confirm-import').addEventListener('close', () => {
   pending = null;
 });
 save();
-render();
+if (saved.game) render();
+else {
+  // The introduction mounts on document DOMContentLoaded. Deal once it is dismissed.
+  window.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('.gc-welcome[open]')) {
+      render();
+      document.addEventListener('gc-welcome-close', dealCards, { once: true });
+    } else dealCards();
+  }, { once: true });
+}
