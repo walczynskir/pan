@@ -126,8 +126,8 @@ try {
   await page.addInitScript(() => localStorage.setItem('games-chest-pan-hide-welcome','true'));
   // Let the catalog finish loading its icons before the first fixture reload.
   await page.goto('http://pan.local/index.html', { waitUntil: 'networkidle' });
-  for (const count of [2,3,4]) for (const lang of ['pl','ar']) for (const size of [8,24]) {
-    const big = lang === 'ar' || size === 24;
+  for (const count of [2,3,4]) for (const lang of ['pl','ar']) for (const size of [4,8,24]) {
+    const big = lang === 'ar' || size !== 8;
     await page.setViewportSize({width:394,height:774});
     const game = await load(count,lang,size,big);
     await check(false);
@@ -140,7 +140,21 @@ try {
       await waitLayout();
       if (process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+'/'+engine+count+lang+size+'-'+width+'.png'});
       await check(true);
-      assert.equal(await page.locator('#pile-preview > *').count(),size);
+      const preview = await page.locator('#pile-preview > *').evaluateAll(nodes => {
+        const rects = nodes.map(card => card.getBoundingClientRect());
+        return {
+          count:nodes.length, rows:new Set(rects.map(r => r.top)).size,
+          overlaps:rects.slice(1).every((r,i) => r.top >= rects[i].bottom ||
+            (r.top === rects[i].top && r.left > rects[i].left && r.left < rects[i].right)),
+          top:getComputedStyle(nodes.at(-1)).outlineStyle,
+          indices:nodes.map(n => n.querySelector('.gc-pc-index b')?.textContent)
+        };
+      });
+      assert.equal(preview.count,size);
+      assert.equal(preview.rows,size === 4 ? 1 : size === 8 ? 2 : 3);
+      assert.ok(preview.overlaps);
+      assert.notEqual(preview.top,'none');
+      assert.ok(preview.indices.every(Boolean));
     }
     await page.tap('#expand-pile');
     await page.focus('#pile');
@@ -153,8 +167,10 @@ try {
     await page.tap('[data-gc-history-close]');
     if (lang === 'ar') await page.setViewportSize({width:640,height:320});
     await page.tap(size === 8 ? '#draw' : '#pile');
-    await page.waitForSelector('#move-choices:visible');
-    await page.tap(size === 8 ? '#move-choices button:first-child' : '#move-choices button:last-child');
+    if (size > 4) {
+      await page.waitForSelector('#move-choices:visible');
+      await page.tap(size === 8 ? '#move-choices button:first-child' : '#move-choices button:last-child');
+    }
     const after = await saved();
     const amount = size === 8 ? 3 : size-1;
     assert.deepEqual(after.pile,game.pile.slice(0,-amount));

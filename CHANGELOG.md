@@ -1,3 +1,7 @@
+## 1.19.2
+
+- Podgląd stosu rozkłada karty w harmonijkę. Kolejne karty odsłaniają wartość i kolor poprzednich. Wierzchnia karta pozostaje w całości widoczna w złotej ramce.
+
 ## 1.19.1
 
 - Dotknięcie lub przytrzymanie pustego sukna nie otwiera już podglądu ani wyboru liczby kart. Gesty działają na widocznych kartach stosu.
