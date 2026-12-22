@@ -41,9 +41,9 @@ async function settle() {
   assert.deepEqual(errors, []);
 }
 
-async function load(game, language, pace = 'slow') {
+async function load(game, language, pace = 'slow', { finishInBackground = true } = {}) {
   const prefs = { players:game.hands.length, language, large:true, undo:true, pace,
-    lowestRank:Number(game.openingCard[0]), handLayout:'fan' };
+    lowestRank:Number(game.openingCard[0]), handLayout:'fan', finishInBackground };
   await page.evaluate(({game,prefs,boardKey}) => {
     localStorage.setItem('games-chest-pan.profile.v1', JSON.stringify({prefs}));
     localStorage.setItem(boardKey, JSON.stringify({game}));
@@ -180,7 +180,33 @@ try {
   assert.deepEqual(await saved(),reply);
   await settle();
 
+  const ending = fixture(['10♣'], ['9♥'], 4);
+  ending.hands = [['10♣'], ['10♦','J♣'], ['10♠','J♦'], ['10♥','J♠']];
+  await load(ending, 'pl', 'fast');
+  await page.tap('#hand [data-card="10♣"]');
+  assert.equal(await page.locator('#status').textContent(),'Komputery dogrywają…');
+  await page.waitForSelector('#match-result:visible');
+  await settle();
+  const endMoves = (await saved()).moves;
+  assert.equal(endMoves.length,6);
+  assert.deepEqual((await events()).map(flight => flight.mode),Array(4).fill('move'));
+  assert.deepEqual((await events()).slice(1).map(flight => flight.backs),[1,1,1]);
+
+  await load(ending, 'pl', 'fast', {finishInBackground:false});
+  await page.tap('#hand [data-card="10♣"]');
+  await page.waitForSelector('#match-result:visible');
+  await settle();
+  assert.deepEqual((await events()).map(flight => flight.mode),Array(endMoves.length).fill('move'));
+  assert.deepEqual((await saved()).moves,endMoves);
+
   await page.emulateMedia({ reducedMotion:'reduce' });
+  await load(ending, 'ar', 'fast');
+  await page.tap('#hand [data-card="10♣"]');
+  await page.waitForSelector('#match-result:visible');
+  assert.deepEqual(await events(),[]);
+  assert.deepEqual((await saved()).moves,endMoves);
+  console.log(engine, 'background finish: three animated moves, full watch and reduced motion OK');
+
   await load(fixture(['9♣','9♦','9♠','Q♥']), 'ar');
   await page.tap('#quartet-shortcuts button');
   assert.equal((await saved()).pile.length,4);

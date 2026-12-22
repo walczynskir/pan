@@ -28,7 +28,7 @@ Katalog motywów i ilustracje zaczerpnięto z Ośmiu Asów. Motywy z ilustracjam
 
 Pierwsze miejsce daje wygraną i puchar. Miejsca pomiędzy pierwszym a ostatnim liczą się jako „Pozostałe miejsca”. Ostatnie miejsce oznacza przegraną.
 
-Po pozbyciu się kart domyślnie komputery dogrywają w tle. W ustawieniach można włączyć oglądanie dalszych ruchów i wybrać limit 300, 600 lub brak limitu. Po osiągnięciu limitu przyznane miejsca zostają. Gdy karty mają już tylko komputery, jest 20% szans na remis między nimi. W pozostałych przypadkach losowanie wskazuje Pana z równą szansą dla każdego bota z kartami. Jeśli człowiek nadal ma karty, pozostali gracze kończą bez rozstrzygnięcia.
+Po pozbyciu się kart komputery domyślnie dogrywają w tle. Gra animuje do trzech pierwszych ruchów dogrywki przed pokazaniem wyniku. W Ustawieniach można włączyć oglądanie wszystkich dalszych ruchów i wybrać limit 300, 600 lub brak limitu. Po osiągnięciu limitu przyznane miejsca zostają. Gdy karty mają już tylko komputery, jest 20% szans na remis między nimi. W pozostałych przypadkach losowanie wskazuje Pana z równą szansą dla każdego bota z kartami. Jeśli człowiek nadal ma karty, pozostali gracze kończą bez rozstrzygnięcia.
 
 Dotknięcie karty zagrywa jedną kartę. Skrót ×4 nad ręką zagrywa cały komplet. Stuknięcie stosu odsłania wybór dobierania. Wybierz kartę z ramką, aby wziąć ją i wszystkie karty nad nią. Gdy do wzięcia są najwyżej trzy karty, stuknięcie od razu je dobiera. Klawiaturą przechodzisz między kartami strzałkami, zatwierdzasz klawiszem Enter i anulujesz klawiszem Escape. Puste sukno nie reaguje na dotknięcie ani przytrzymanie. W ocenie końcówki poziom Trudny uwzględnia dostępne czwórki po obu stronach.
 

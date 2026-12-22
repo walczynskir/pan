@@ -5,7 +5,7 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.108.0';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=1.22.0';
+import { text } from './pan-copy.js?v=1.23.0';
 import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.108.0';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
@@ -167,6 +167,9 @@ function recordResult() {
 }
 
 const motion = GamesChestCardMotion.mount(document.querySelector('.gc-card-panel'));
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const backgroundPreviewLimit = 3;
+let backgroundPreviews = 0;
 let moving;
 function backs(player) {
   const seat = $('table-players').children[player];
@@ -279,6 +282,11 @@ function computerMove(paint = true) {
 }
 
 function computerBatch() {
+  if (!document.hidden && !reducedMotion.matches && backgroundPreviews < backgroundPreviewLimit) {
+    backgroundPreviews++;
+    computerMove();
+    return;
+  }
   const deadline = performance.now() + 16;
   do {
     if (!computerMove(false)) { save(); return; }
@@ -415,6 +423,7 @@ function paintMoves() {
 
 function render() {
   motion.cancel();
+  if (game.hands[0].length) backgroundPreviews = 0;
   gameSettings.render(prefs.language);
   cardSettings.render({
     language: prefs.language, handLayout: prefs.handLayout, pace: prefs.pace,
@@ -468,7 +477,9 @@ function render() {
   const hint = !game.pile.length ? 'Zagraj kartę otwarcia' : !plays.length ? 'Stuknij stos, by dobrać. Przytrzymaj, by podejrzeć.' :
     take ? 'Zagraj kartę lub stuknij stos.' : 'Kliknij kartę poniżej stołu, aby ją zagrać.';
   let status = turn ? t(hint) : t('Gra {player}').replace('{player}', playerName(game.turn));
-  if (!game.hands[0].length && !isFinished(game)) status = t('Nie masz już kart. Pozostali gracze kończą partię.');
+  if (!game.hands[0].length && !isFinished(game)) {
+    status = t(prefs.finishInBackground ? 'Komputery dogrywają…' : 'Nie masz już kart. Pozostali gracze kończą partię.');
+  }
   if (game.endReason === 'move-limit-draw') status = t('Remis między pozostałymi graczami');
   else if (game.endReason && game.loser == null) status = t('Bez rozstrzygnięcia');
   else if (game.loser != null) status = t('Koniec partii');
