@@ -5,7 +5,7 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.108.0';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=1.23.0';
+import { text } from './pan-copy.js?v=1.24.0';
 import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.108.0';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
@@ -198,7 +198,7 @@ function locations() {
 
 function snapshot(card, { player, index }) {
   if (player === undefined) {
-    const visiblePile = moveChoice ? $('draw-spread') : pilePreview.hidden ? $('pile-cards') : pilePreview;
+    const visiblePile = !$('pile-choices').hidden ? $('draw-spread') : pilePreview.hidden ? $('pile-cards') : pilePreview;
     const layer = visiblePile.children[index];
     if (!layer) return null;
     // The closed pile renders only its top face. Covered cards are plain layers.
@@ -470,11 +470,13 @@ function render() {
   refreshToolbar();
   const turn = !isFinished(game) && game.turn === 0;
   const { plays, take } = legalMoves(game);
+  const sets = turn ? plays.filter(cards => cards.length > 1) : [];
   $('table-players').replaceChildren(...game.hands.map(renderSeat));
   renderPile();
   const orderedHand = game.hands[0].slice().sort(compareRanks);
   renderHistory();
   const hint = !game.pile.length ? 'Zagraj kartę otwarcia' : !plays.length ? 'Stuknij stos, by dobrać. Przytrzymaj, by podejrzeć.' :
+    sets.length ? (take ? 'Stuknij kartę lub stos. Przy komplecie wybierzesz liczbę.' : 'Stuknij kartę. Przy komplecie wybierzesz liczbę.') :
     take ? 'Zagraj kartę lub stuknij stos.' : 'Kliknij kartę poniżej stołu, aby ją zagrać.';
   let status = turn ? t(hint) : t('Gra {player}').replace('{player}', playerName(game.turn));
   if (!game.hands[0].length && !isFinished(game)) {
@@ -486,7 +488,7 @@ function render() {
   else if (isFinished(game)) status = humanWon() ? t('Wygrywasz!') : t('Wygrywa') + ' · ' + playerName(game.winner);
   $('status').textContent = status;
   renderMatchResult();
-  renderPlayableHand(orderedHand, plays, turn);
+  renderPlayableHand(orderedHand, plays, sets, turn);
   $('backup-title').textContent = copy()[0];
   $('backup-note').textContent = t('Zakres kopii Kierek');
   $('export').textContent = copy()[1];
@@ -500,36 +502,59 @@ function focusGameAction() {
   ($('hand').querySelector('button:enabled') ?? (!$('pile').disabled ? $('pile') : $('variants'))).focus({ preventScroll: true });
 }
 
-function renderPlayableHand(cards, plays, turn) {
+function renderPlayableHand(cards, plays, sets, turn) {
   const row = $('hand');
   const legal = new Set(plays.filter(choice => choice.length === 1).flat());
-  const sets = turn ? plays.filter(choice => choice.length > 1) : [];
-  const shortcuts = $('quartet-shortcuts');
-  shortcuts.hidden = !sets.length;
-  shortcuts.replaceChildren(...sets.map(group => {
-    const control = document.createElement('button');
-    control.type = 'button';
-    control.className = 'quartet-shortcut';
-    const rank = rankLabel(rankIndex(group[0]) + 7, prefs.language);
-    control.textContent = group.length + '× ' + rank;
-    control.setAttribute('aria-label', t(group.length === 3 ? 'Zagraj trzy' : 'Zagraj cztery') + ' · ' + rank);
-    control.onclick = () => {
-      closeMoveChoice();
-      if (transact(() => play(game, group), true)) focusGameAction();
-    };
-    return control;
-  }));
-  $('actions').hidden = !sets.length;
+  const groupByCard = new Map(sets.flatMap(group => group.map(id => [id, group])));
   row.hidden = isFinished(game);
-  GamesChestCardHand.render(row, cards.map(id => ({
-    ...cardData(id), disabled: !turn || !legal.has(id)
-  })), {
+  GamesChestCardHand.render(row, cards.map(id => {
+    const card = cardData(id);
+    if (groupByCard.has(id)) card.label += ' · ' + t('Wybierz liczbę kart');
+    return { ...card, disabled: !turn || !legal.has(id) };
+  }), {
     layout: cards.length > 16 ? 'rows' : prefs.handLayout,
     onChoose(id) {
+      const selectedPlay = moveChoice?.plays?.get(id);
       closeMoveChoice();
-      if (transact(() => play(game, [id]), true)) focusGameAction();
+      const group = groupByCard.get(id);
+      if (group && !selectedPlay) return showPlayChoice(row, id, group);
+      if (transact(() => play(game, selectedPlay ?? [id]), true)) focusGameAction();
     }
   });
+}
+
+function showPlayChoice(hand, id, group) {
+  const slots = [...hand.querySelectorAll('button[data-card]')].filter(slot => group.includes(slot.dataset.card));
+  const single = slots.find(slot => slot.dataset.card === id);
+  const set = single === slots.at(-1) ? slots[0] : slots.at(-1);
+  const plays = new Map([[id, [id]], [set.dataset.card, group]]);
+  const labels = [single, set].map(slot => slot.getAttribute('aria-label'));
+  for (const slot of slots) slot.toggleAttribute('data-play-group', true);
+  const badges = [single, set].map((slot, index) => {
+    const count = plays.get(slot.dataset.card).length;
+    const action = t(count === 1 ? 'Zagraj jedną kartę' : count === 3 ? 'Zagraj trzy' : 'Zagraj cztery');
+    slot.setAttribute('data-play-count', count);
+    slot.setAttribute('aria-label', action + ' · ' + cardData(slot.dataset.card).label);
+    const badge = document.createElement('span');
+    badge.className = 'play-count';
+    badge.textContent = count;
+    badge.setAttribute('aria-hidden', 'true');
+    slot.append(badge);
+    return badge;
+  });
+  moveChoice = {
+    root: hand, opener: single, plays, prompt: $('status').textContent,
+    cleanup() {
+      for (const slot of slots) slot.removeAttribute('data-play-group');
+      [single, set].forEach((slot, index) => {
+        slot.removeAttribute('data-play-count');
+        slot.setAttribute('aria-label', labels[index]);
+        badges[index].remove();
+      });
+    }
+  };
+  $('status').textContent = t('1 – ta karta. {count} – cały komplet.').replace('{count}', group.length);
+  single.focus({ preventScroll: true });
 }
 
 function renderResultPlayer(row, player, label) {
@@ -594,19 +619,25 @@ const gameSettings = mountSettingsDialog($('settings'), {
 });
 function closeMoveChoice(restoreFocus = false) {
   if (!moveChoice) return;
-  $('status').textContent = moveChoice.prompt;
+  const { prompt, opener, cleanup } = moveChoice;
   moveChoice = null;
-  $('pile-choices').hidden = true;
-  $('draw-spread').replaceChildren();
-  pile.hidden = false;
-  if (restoreFocus) pile.focus({ preventScroll: true });
+  $('status').textContent = prompt;
+  cleanup();
+  if (restoreFocus) opener.focus({ preventScroll: true });
 }
 
 function showDrawChoice(take, takeAll) {
   const picker = $('pile-choices');
   const spread = $('draw-spread');
   const cards = game.pile.map(cardData);
-  moveChoice = { prompt: $('status').textContent };
+  moveChoice = {
+    root: picker, opener: pile, prompt: $('status').textContent,
+    cleanup() {
+      picker.hidden = true;
+      spread.replaceChildren();
+      pile.hidden = false;
+    }
+  };
   $('status').textContent = t('Wybierz kartę z ramką. Dobierzesz od niej do wierzchu.');
   renderCardPile(picker, cards, true);
   picker.removeAttribute('aria-expanded');
@@ -639,7 +670,7 @@ function showDrawChoice(take, takeAll) {
 }
 
 document.addEventListener('click', event => {
-  if (moveChoice && !$('pile-choices').contains(event.target)) {
+  if (moveChoice && !moveChoice.root.contains(event.target)) {
     closeMoveChoice(!event.target.closest('button, a, input, select'));
   }
 }, true);
@@ -649,7 +680,8 @@ function canDrawCards() {
 }
 
 function drawFromPile() {
-  if (moveChoice || game.turn !== 0) return;
+  if (moveChoice?.root === $('pile-choices') || game.turn !== 0) return;
+  closeMoveChoice();
   const { take, takeAll } = legalMoves(game);
   if (!take) return;
   if (takeAll === take) {
@@ -692,14 +724,15 @@ document.addEventListener('keydown', event => {
   }
   if (event.key === 'Escape' && !document.querySelector('dialog[open]') && $('game-area').classList.contains('expanded')) $('fullscreen').click();
 });
-$('draw-spread').addEventListener('keydown', event => {
-  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-  const [other] = $('draw-spread').querySelectorAll('button:not(:focus)');
-  if (other) {
+for (const [root, targets] of [[$('pile-choices'), '#draw-spread button'], [$('hand'), 'button[data-play-count]']]) {
+  root.addEventListener('keydown', event => {
+    if (moveChoice?.root !== root || !event.target.matches(targets) ||
+        !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
     event.preventDefault();
-    other.focus({ preventScroll: true });
-  }
-});
+    event.stopPropagation();
+    root.querySelector(targets + ':not(:focus)')?.focus({ preventScroll: true });
+  }, true);
+}
 
 for (const dialog of document.querySelectorAll('dialog')) {
   // Submitting the new-game form has already painted the new deal.
@@ -753,7 +786,8 @@ function finishPilePress(activate) {
 // card-pile targets only visible cards. Capture the gesture on the stable
 // button because its child cards are replaced when the preview opens.
 pile.addEventListener('pointerdown', event => {
-  if (moveChoice || !event.isPrimary || event.button !== 0 || pile.disabled) return;
+  if (moveChoice?.root === $('pile-choices') || !event.isPrimary || event.button !== 0 || pile.disabled) return;
+  closeMoveChoice();
   event.preventDefault();
   pilePointerClick = false;
   if (event.pointerType === 'mouse') pile.focus({ preventScroll: true });
@@ -778,7 +812,10 @@ pile.addEventListener('contextmenu', event => event.preventDefault());
 pile.addEventListener('keydown', event => {
   if (event.key === ' ' || event.key === 'Enter') {
     event.preventDefault();
-    if (!event.repeat) startPilePress({ keyboard: true });
+    if (!event.repeat) {
+      closeMoveChoice();
+      startPilePress({ keyboard: true });
+    }
   }
 });
 pile.addEventListener('keyup', event => {
