@@ -5,7 +5,7 @@ import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.108.0';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
-import { text } from './pan-copy.js?v=1.19.3';
+import { text } from './pan-copy.js?v=1.20.0';
 import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.108.0';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
@@ -195,11 +195,13 @@ function locations() {
 
 function snapshot(card, { player, index }) {
   if (player === undefined) {
-    const layer = (pilePreview.hidden ? $('pile-cards') : pilePreview).children[index];
+    const visiblePile = moveChoice ? $('draw-spread') : pilePreview.hidden ? $('pile-cards') : pilePreview;
+    const layer = visiblePile.children[index];
     if (!layer) return null;
     // The closed pile renders only its top face. Covered cards are plain layers.
     const view = motion.capture(layer);
     view.copy ??= GamesChestPlayingCard.face(cardData(card));
+    view.copy.querySelector('.draw-count')?.remove();
     return { ...view, target: layer };
   }
   if (player === 0) {
@@ -346,11 +348,10 @@ function showTakenCards(player, cards) {
   takenWindow.open();
 }
 
-function renderPile(canDraw) {
+function renderPile() {
   const count = game.pile.length;
   $('deck-info').textContent = t('Talia') + ' · ' + (count + game.hands.reduce((n, hand) => n + hand.length, 0));
   $('pile-count').textContent = t('Karty na stosie') + ' · ' + count;
-  $('draw').disabled = !canDraw;
   pile.disabled = !count;
   displayPile(false);
 }
@@ -359,7 +360,7 @@ function displayPile(open) {
   const cards = (game.pile.length ? game.pile : [game.openingCard ?? '9♥']).map(cardData);
   renderCardPile(pile, cards, open);
   const info = open ? cards.map(card => card.label).join(' · ') :
-    cards.at(-1).label + ($('draw').disabled ? '' : ' · ' + t('Dotknij kart, aby dobrać'));
+    cards.at(-1).label + (canDrawCards() ? ' · ' + t('Dotknij kart, aby dobrać') : '');
   pile.setAttribute('aria-label', $('pile-count').textContent + ' · ' + info);
 }
 
@@ -437,10 +438,11 @@ function render() {
   const turn = !isFinished(game) && game.turn === 0;
   const { plays, take } = legalMoves(game);
   $('table-players').replaceChildren(...game.hands.map(renderSeat));
-  renderPile(turn && take > 0);
+  renderPile();
   const orderedHand = game.hands[0].slice().sort(compareRanks);
   renderHistory();
-  const hint = !game.pile.length ? 'Zagraj kartę otwarcia' : !plays.length ? 'Weź karty ze stosu' : 'Kliknij kartę poniżej stołu, aby ją zagrać.';
+  const hint = !game.pile.length ? 'Zagraj kartę otwarcia' : !plays.length ? 'Stuknij stos, by dobrać. Przytrzymaj, by podejrzeć.' :
+    take ? 'Zagraj kartę lub stuknij stos.' : 'Kliknij kartę poniżej stołu, aby ją zagrać.';
   let status = turn ? t(hint) : t('Gra {player}').replace('{player}', playerName(game.turn));
   if (!game.hands[0].length && !isFinished(game)) status = t('Nie masz już kart. Pozostali gracze kończą partię.');
   if (game.endReason === 'move-limit-draw') status = t('Remis między pozostałymi graczami');
@@ -482,7 +484,8 @@ function renderPlayableHand(cards, plays, turn) {
     };
     return control;
   }));
-  $('actions').hidden = row.hidden = isFinished(game);
+  $('actions').hidden = !sets.length;
+  row.hidden = isFinished(game);
   GamesChestCardHand.render(row, cards.map(id => ({
     ...cardData(id), disabled: !turn || !legal.has(id)
   })), {
@@ -556,48 +559,69 @@ const gameSettings = mountSettingsDialog($('settings'), {
 });
 function closeMoveChoice(restoreFocus = false) {
   if (!moveChoice) return;
+  $('status').textContent = moveChoice.prompt;
   moveChoice = null;
-  $('move-choices').hidden = true;
-  if (restoreFocus) $('pile').focus({ preventScroll: true });
+  $('pile-choices').hidden = true;
+  $('draw-spread').replaceChildren();
+  pile.hidden = false;
+  if (restoreFocus) pile.focus({ preventScroll: true });
 }
 
-function showDrawChoice() {
-  const strip = $('move-choices');
-  moveChoice = { openedAt: performance.now() };
-  strip.setAttribute('aria-label', t('Dobierz'));
-  strip.replaceChildren(...[false, true].map(all => {
+function showDrawChoice(take, takeAll) {
+  const picker = $('pile-choices');
+  const spread = $('draw-spread');
+  const cards = game.pile.map(cardData);
+  moveChoice = { prompt: $('status').textContent };
+  $('status').textContent = t('Wybierz kartę z ramką. Dobierzesz od niej do wierzchu.');
+  renderCardPile(picker, cards, true);
+  picker.removeAttribute('aria-expanded');
+  for (const face of spread.children) face.setAttribute('aria-hidden', 'true');
+  for (const [all, count] of [[false, take], [true, takeAll]]) {
+    const index = cards.length - count;
+    const face = spread.children[index];
     const control = document.createElement('button');
     control.type = 'button';
-    control.textContent = t(all ? 'Wszystkie' : 'Trzy karty');
-    control.onclick = event => {
-      if (event.detail > 1) return;
-      closeMoveChoice();
-      if (transact(() => takeCards(game, all), true)) focusGameAction();
+    control.className = face.className;
+    control.style.cssText = face.style.cssText;
+    control.toggleAttribute('data-row-end', face.hasAttribute('data-row-end'));
+    control.dataset.draw = all ? 'all' : 'three';
+    const action = all ? t('Dobierz wszystkie karty') + ' (' + count + ')' : t('Dobierz trzy karty');
+    control.setAttribute('aria-label', action + ' · ' + cards[index].label);
+    const amount = document.createElement('span');
+    amount.className = 'draw-count';
+    amount.textContent = count;
+    amount.setAttribute('aria-hidden', 'true');
+    control.append(...face.childNodes, amount);
+    face.replaceWith(control);
+    control.onclick = () => {
+      if (moveChoice && canDrawCards() && transact(() => takeCards(game, all), true)) focusGameAction();
     };
-    return control;
-  }));
-  strip.hidden = false;
-  strip.querySelector('button').focus({ preventScroll: true });
+  }
+  pile.hidden = true;
+  picker.hidden = false;
+  spread.querySelector('button').focus({ preventScroll: true });
+  if (!$('game-area').classList.contains('expanded')) $('status').scrollIntoView({ block: 'nearest' });
 }
 
 document.addEventListener('click', event => {
-  if (!moveChoice || $('move-choices').contains(event.target) || event.target.closest('.quartet-shortcut, #hand button')) return;
-  event.preventDefault();
-  event.stopPropagation();
-  // Keep the choice open when a second tap lands on the original control.
-  if ($('pile').contains(event.target) && performance.now() - moveChoice.openedAt < 450) return;
-  closeMoveChoice(true);
+  if (moveChoice && !$('pile-choices').contains(event.target)) {
+    closeMoveChoice(!event.target.closest('button, a, input, select'));
+  }
 }, true);
 
+function canDrawCards() {
+  return game.turn === 0 && legalMoves(game).take > 0;
+}
+
 function drawFromPile() {
-  if (game.turn !== 0 || isFinished(game)) return;
+  if (moveChoice || game.turn !== 0) return;
   const { take, takeAll } = legalMoves(game);
   if (!take) return;
   if (takeAll === take) {
     if (transact(() => takeCards(game), true)) focusGameAction();
     return;
   }
-  showDrawChoice();
+  showDrawChoice(take, takeAll);
 }
 function historyStep(source, destination) {
   if (!source.length || isFinished(game)) return;
@@ -633,6 +657,14 @@ document.addEventListener('keydown', event => {
   }
   if (event.key === 'Escape' && !document.querySelector('dialog[open]') && $('game-area').classList.contains('expanded')) $('fullscreen').click();
 });
+$('draw-spread').addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  const [other] = $('draw-spread').querySelectorAll('button:not(:focus)');
+  if (other) {
+    event.preventDefault();
+    other.focus({ preventScroll: true });
+  }
+});
 
 for (const dialog of document.querySelectorAll('dialog')) {
   // Submitting the new-game form has already painted the new deal.
@@ -663,13 +695,11 @@ function hidePile() {
   scheduleComputer();
 }
 
-$('draw').onclick = () => { hidePile(); drawFromPile(); };
-
 function startPilePress(details) {
   if (pilePress || pile.disabled) return;
   clearTimeout(timer);
   pilePress = details;
-  if (!$('draw').disabled) pilePress.delay = setTimeout(showPile, 240);
+  if (canDrawCards()) pilePress.delay = setTimeout(showPile, 240);
   else showPile();
 }
 
