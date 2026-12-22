@@ -179,10 +179,20 @@ try {
     assert.deepEqual(after.pile,game.pile.slice(0,-amount));
     assert.deepEqual(after.hands[0],game.hands[0].concat(game.pile.slice(-amount)));
     await check(true);
-    await page.tap('[data-gc-card-seat="south"] button.gc-player-seat__status');
-    await page.waitForSelector('#taken-dialog[open]');
-    assert.equal(await page.locator('#taken-list li').count(),amount);
-    await page.keyboard.press('Escape');
+    const south = page.locator('[data-gc-card-seat="south"]');
+    assert.equal(await south.locator('.taken-preview .gc-playing-card').count(),Math.min(3,amount));
+    if (amount > 3) {
+      await south.locator('.taken-count').tap();
+      await page.waitForSelector('#taken-dialog[open]');
+      assert.equal(await page.locator('#taken-list li').count(),amount);
+      const cardLabels = cards => cards.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
+      const details = await cardLabels(page.locator('#taken-list .gc-playing-card'));
+      assert.deepEqual(await cardLabels(south.locator('.taken-preview .gc-playing-card')),details.slice(0,3));
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('[data-gc-card-seat="south"] button.gc-player-seat__status:focus');
+    } else {
+      assert.equal(await south.locator('button.gc-player-seat__status').count(),0);
+    }
     await page.tap('#undo');
     assert.deepEqual((await saved()).pile,game.pile);
     console.log(engine,count,lang,size,'OK');
@@ -192,6 +202,28 @@ try {
   await checkEmptyFelt();
   await page.tap('#pile');
   assert.equal((await saved()).pile.length,1);
+  assert.equal(await page.locator('[data-gc-card-seat="south"] .taken-preview .gc-playing-card').count(),2);
+
+  await page.setViewportSize({width:394,height:774});
+  const manyDraws = await load(4,'ar',4,true,false);
+  manyDraws.lastMoves = Object.fromEntries(manyDraws.hands.map((hand, player) => {
+    const take = [1,3,2,4][player];
+    return [player, {player,take,takenCards:hand.slice(0,take)}];
+  }));
+  await page.evaluate(({game,boardKey}) => localStorage.setItem(boardKey, JSON.stringify({game})), {game:manyDraws,boardKey});
+  await page.reload();
+  await page.waitForSelector('.taken-preview');
+  await page.tap('#fullscreen');
+  for (const size of [{width:320,height:640},{width:568,height:300}]) {
+    await page.setViewportSize(size);
+    await check(true);
+    assert.deepEqual(await page.locator('.taken-preview').evaluateAll(previews => previews.map(preview => preview.children.length)),[1,3,2,3]);
+    const east = page.locator('[data-gc-card-seat="east"]');
+    await east.getByRole('button').press('Enter');
+    await page.waitForSelector('#taken-dialog[open]');
+    assert.equal(await page.locator('#taken-list li').count(),4);
+    await page.keyboard.press('Escape');
+  }
   // Only the opening card remains. The preview opens immediately on press.
   await page.setViewportSize({width:394,height:774});
   await load(4,'ar',1,true,false);

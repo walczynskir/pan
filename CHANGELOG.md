@@ -1,3 +1,7 @@
+## 1.21.0
+
+- Przy graczu widać do trzech ostatnio dobranych kart. Przy większym dobraniu licznik otwiera pełną listę.
+
 ## 1.20.0
 
 - Dobieranie odbywa się na stosie. Ramki wskazują karty, od których można dobrać do wierzchu, a liczby na kartach pokazują wielkość doboru.

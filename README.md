@@ -10,7 +10,7 @@ W „Nowej grze” suwaki określają liczbę graczy (2–4 razem z Tobą) i poz
 - Zamiast zagrywać można wziąć trzy wierzchnie karty albo wszystkie karty nad kartą otwarcia. Gdy dostępne są mniej niż trzy karty, bierze się wszystkie dostępne. Przy braku legalnego zagrania dobranie jest obowiązkowe.
 - Gracze bez kart wypadają z kolejki. Partia kończy się, gdy tylko jeden gracz ma jeszcze karty. Ten gracz przegrywa.
 
-Przytrzymaj stos palcem, myszą, spacją lub klawiszem Enter. Karty rozłożą się w harmonijkę w kolejności zagrania, od lewej do prawej. Dłuższe stosy zajmują kilka rzędów. Złota ramka wskazuje kartę z wierzchu. Podgląd wstrzymuje ruchy komputera. Liczba ze znakiem plus przy graczu otwiera listę ostatnio dobranych kart.
+Przytrzymaj stos palcem, myszą, spacją lub klawiszem Enter. Karty rozłożą się w harmonijkę w kolejności zagrania, od lewej do prawej. Dłuższe stosy zajmują kilka rzędów. Złota ramka wskazuje kartę z wierzchu. Podgląd wstrzymuje ruchy komputera. Przy graczu widać do trzech ostatnio dobranych kart. Przy większym dobraniu stuknij licznik ze znakiem plus, aby zobaczyć pełną listę.
 
 W Ustawieniach można wybrać dwa rzędy zamiast wachlarza. Gdy w ręce jest więcej niż 16 kart, gra tymczasowo pokazuje dwa rzędy. Po zmniejszeniu ręki wraca do zapisanego układu. Opcja „Historia ruchów” włącza wysuwany panel pod ręką.
 

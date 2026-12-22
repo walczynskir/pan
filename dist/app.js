@@ -302,9 +302,10 @@ function lastAction(player) {
     return { type: 'card', label: move.cards.length > 1 ? move.cards.length + '×' + index : index + suit, suit };
   }
   const action = { type: 'pass', label: '+' + move.take };
-  if (move.takenCards?.length) {
+  if (move.takenCards?.length) action.takenCards = move.takenCards.slice().sort(compareRanks);
+  if (move.take > 3 && action.takenCards) {
     action.inspectLabel = playerName(player) + ' · ' + t('Pokaż dobrane karty') + ' · ' + move.take;
-    action.onInspect = () => showTakenCards(player, move.takenCards.slice().sort(compareRanks));
+    action.onInspect = () => showTakenCards(player, action.takenCards);
   }
   return action;
 }
@@ -314,13 +315,35 @@ function renderSeat(hand, player) {
   const loser = game.loser === player;
   const valueLabel = loser ? 'Pan' : hand.length ? t('Karty: {count}').replace('{count}', hand.length) :
     place ? t('Miejsce {place}').replace('{place}', place) : t('Bez kart');
+  const move = lastAction(player);
   const seat = createCardTableSeat({
     place: places[game.hands.length][player], name: playerName(player), avatar: avatarEditor.thumbnail(player),
     active: !isFinished(game) && game.turn === player,
-    cards: player ? Math.min(hand.length, 7) : 0, move: lastAction(player),
+    cards: player ? Math.min(hand.length, 7) : 0, move,
     showCount: !!hand.length && !loser, valueLabel,
     value: loser ? 'Pan' : hand.length || (['🥇', '🥈', '🥉'][place - 1] ?? '–')
   });
+  if (move?.takenCards) {
+    const status = seat.querySelector('.gc-player-seat__status');
+    const preview = document.createElement('span');
+    preview.className = 'taken-preview';
+    preview.dir = 'ltr';
+    const faces = move.takenCards.slice(0, 3).map(cardView);
+    preview.append(...faces);
+    status.replaceChildren(preview);
+    if (move.onInspect) {
+      const count = document.createElement('span');
+      count.className = 'taken-count';
+      count.textContent = move.label;
+      preview.setAttribute('aria-hidden', 'true');
+      status.setAttribute('aria-controls', 'taken-dialog');
+      status.append(count);
+    } else {
+      const group = seat.querySelector('.gc-player-seat__player');
+      const labels = faces.map(face => face.getAttribute('aria-label'));
+      group.setAttribute('aria-label', [playerName(player), valueLabel, t('Wzięte karty'), ...labels].join(' · '));
+    }
+  }
   if (loser) seat.classList.add('pan-loser');
   return seat;
 }
