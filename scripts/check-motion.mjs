@@ -116,7 +116,9 @@ try {
 
     const set = fixture([...four('10'), 'Q♠'], ['9♥'], players);
     await load(set, language);
-    await page.tap('#quartet-shortcuts button');
+    await page.locator('#hand [data-card="10♣"]').tap({ position:{ x:6, y:20 } });
+    assert.deepEqual(await saved(), set);
+    await page.tap('#hand [data-play-count="4"] .play-count');
     const group = await expectFlight('move', 4);
     assert.equal(group.starts, 4);
     assert.equal(group.pile.length, 5);
@@ -151,6 +153,7 @@ try {
     const ace = fixture([...four('A'),'K♠']);
     await load(ace, language,'fast');
     await page.tap('#hand [data-card="A♥"]');
+    await page.tap('#hand [data-play-count="1"] .play-count');
     await expectFlight('move',1);
     await page.waitForFunction(() => window.flights.length === 2);
     assert.equal((await expectFlight('collect',1)).backs,1);
@@ -171,7 +174,8 @@ try {
   // The computer holds an ace and a queen. Only its ace can beat the king.
   const reply = fixture(deal().hands.flat().filter(c => !['9♥','A♥','Q♦'].includes(c)));
   await load(reply, 'ar', 'fast');
-  await page.tap('#hand [data-card="K♥"]');
+  await page.locator('#hand [data-card="K♥"]').press('Enter');
+  await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.flights.length === 2);
   assert.equal((await expectFlight('move',1)).backs,1);
   await settle();
@@ -208,7 +212,9 @@ try {
   console.log(engine, 'background finish: three animated moves, full watch and reduced motion OK');
 
   await load(fixture(['9♣','9♦','9♠','Q♥']), 'ar');
-  await page.tap('#quartet-shortcuts button');
+  await page.locator('#hand [data-card="9♣"]').press('Enter');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
   assert.equal((await saved()).pile.length,4);
   await page.tap('#undo');
   assert.deepEqual(await events(),[]);

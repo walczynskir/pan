@@ -66,7 +66,7 @@ async function check(full) {
       if (r.right > felt.left + rim && r.left < felt.right - rim && r.bottom > felt.top + 1 && r.top < felt.bottom - 1) problems.push('overlap '+n.className);
       if (r.width && (r.left < rect($('#table')).left - 1 || r.right > rect($('#table')).right + 1)) problems.push('clipped player');
     }
-    if (full) for (const n of document.querySelectorAll('#pile > :not([hidden]) > :last-child, #actions button, .gc-hand-slot, #history-label')) {
+    if (full) for (const n of document.querySelectorAll('#pile > :not([hidden]) > :last-child, .gc-hand-slot, #history-label')) {
       const r = rect(n);
       if (!r.width) continue;
       const x = r.x + (n.classList.contains('gc-hand-slot') ? 7 : r.width/2);
@@ -322,12 +322,32 @@ try {
   await page.evaluate(({state,boardKey}) => localStorage.setItem(boardKey, JSON.stringify({game:state})),{state,boardKey});
   await page.reload();
   const south = page.locator('[data-gc-card-seat="south"]');
-  await page.tap('.quartet-shortcut:first-child');
+  const hand = page.locator('#hand');
+  const opening = hand.locator('[data-card="9♠"]');
+  const jack = hand.locator('[data-card="J♣"]');
+  const option = count => hand.locator('[data-play-count="' + count + '"]');
+  await opening.tap({ position:{ x:6, y:20 } });
+  assert.deepEqual(await saved(), state, 'opening the choice does not play a card');
+  assert.match(await page.locator('#status').textContent(), /1 .* 3 .* komplet/);
+  assert.equal(await option(1).getAttribute('data-card'), '9♠');
+  await option(3).locator('.play-count').tap();
   assert.equal((await saved()).pile.length,4);
   assert.equal(await south.locator('.move-preview .gc-playing-card').count(),3);
   assert.equal(await south.locator('.move-count').count(),0);
   await page.tap('#undo');
-  await page.tap('.quartet-shortcut:last-child');
+  await jack.press('Enter');
+  assert.deepEqual(await saved(), state);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#hand [data-card="J♣"]:focus');
+  assert.equal(await hand.locator('[data-play-count]').count(),0);
+  await jack.press('Enter');
+  await page.keyboard.press('Enter');
+  assert.deepEqual((await saved()).pile, ['9♥','J♣']);
+  await page.tap('#undo');
+  await jack.press('Enter');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('#hand [data-play-count="4"]:focus');
+  await page.keyboard.press('Enter');
   assert.equal((await saved()).pile.length,5);
   assert.equal(await south.locator('.move-preview .gc-playing-card').count(),3);
   assert.equal(await south.locator('.move-count').textContent(),'4×');

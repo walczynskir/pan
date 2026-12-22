@@ -111,12 +111,27 @@ dialog::backdrop { background: #101e1bb0; }
 :root[data-theme="contrast"] #match-result .pan-result:not([hidden]) { background: #111; }
 
 .deal-info { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: .9rem; }
-.quartet-shortcut {
-  flex: 1 1 0; min-inline-size: 0; padding: 2px 3px; font-size: .86rem;
-  font-weight: 700; border-radius: var(--palette-control-radius); overflow-wrap: anywhere;
+#hand [data-play-group]::after {
+  content: ''; pointer-events: none; position: absolute;
+  inset: auto auto 2px 0; inline-size: min(var(--w), var(--step));
+  block-size: 3px; border-radius: 2px;
+  background: var(--palette-primary-bg, var(--accent));
 }
-#quartet-shortcuts:not([hidden]) {
-  display: flex; inline-size: 100%; gap: 4px;
+#hand [data-play-count]::after {
+  inset: 0 auto 0 0; block-size: auto;
+  border: 2px solid var(--palette-primary-bg, var(--accent));
+  box-shadow: inset 0 0 0 1px var(--palette-primary-ink, white);
+  border-radius: 4px; background: transparent;
+}
+#hand [data-play-count]:focus-visible::after {
+  border-width: 3px;
+}
+.play-count {
+  position: absolute; z-index: 1; left: 2px; bottom: 3px;
+  inline-size: min(22px, var(--step) - 4px);
+  background: var(--palette-primary-bg, var(--accent));
+  color: var(--palette-primary-ink, white); border-radius: 2px;
+  font: 700 clamp(8px, calc(var(--step) * .52), 16px)/1.2 system-ui, sans-serif;
 }
 #draw-spread > .gc-playing-card { pointer-events: auto; cursor: default; }
 #draw-spread > button[data-draw] {
@@ -140,9 +155,6 @@ dialog::backdrop { background: #101e1bb0; }
   background: var(--draw-ink); color: var(--draw-paper); border-radius: 2px;
   font: 700 clamp(8px, calc(var(--step) * .48), 16px)/1.2 system-ui, sans-serif;
 }
-#quartet-shortcuts { overflow-x: auto; }
-#quartet-shortcuts:has(> :only-child) { inline-size: 58px; }
-#quartet-shortcuts .quartet-shortcut { min-inline-size: 53px; }
 #history-list bdi { overflow-wrap: anywhere; }
 #history-list .last-move { font-size: .84rem; }
 #match-result { max-height: 24dvh; overflow-y: auto; overflow-wrap: anywhere; }

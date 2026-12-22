@@ -11,7 +11,7 @@
     "test:gallery": "node node_modules/@games-chest/ui/bin/game-ui.mjs test-gallery",
     "check:ui-latest": "node node_modules/@games-chest/ui/bin/game-ui.mjs latest"
   },
-  "version": "1.23.0",
+  "version": "1.24.0",
   "gamesChestUI": {
     "pageLayout": {
       "checkProgressGap": true
