@@ -70,7 +70,7 @@
 }
 .gc-card-pile__spread .gc-pc-hand > svg { width: 74%; left: 13%; top: 61%; }
 .gc-card-pile__spread .gc-pc-hand > svg:has(image) { width: 62%; left: 19%; }
-.gc-card-pile__spread > :last-child { outline: 2px solid #ecbb51; outline-offset: -2px; }
+.gc-card-pile > .gc-card-pile__spread > :last-child { outline: 2px solid #ecbb51; outline-offset: -2px; }
 
 /* Tiny end cards need the same readable rank and suit as their neighbours. */
 @container pile-end (width < 30px) {
@@ -82,4 +82,47 @@
     top: 9%;
     gap: 0;
   }
+}
+
+/* A narrow seat has room for one strip. Keep the indices legible and let
+   overflow scroll within that seat. No highlight on an unplayable card. */
+.gc-card-pile__preview {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  direction: ltr;
+}
+.gc-card-pile__preview > .gc-card-pile__spread {
+  touch-action: pan-y pinch-zoom;
+  --paper: 22px;
+  --step: 16px;
+  --gc-index-size: 12px;
+  margin-inline: auto;
+  flex: none;
+}
+.gc-card-pile__preview .gc-pc-hand {
+  height: 26px;
+  box-shadow: inset 0 0 0 1px #23201a44;
+}
+.gc-card-pile__preview .gc-pc-hand > svg { display: none; }
+.gc-card-pile__preview [data-row-end] .gc-pc-index {
+  left: calc((var(--paper) - var(--gc-index-size)) / 2);
+  font-size: var(--gc-index-size);
+  grid-template-columns: 1em;
+  gap: 0;
+  top: 4%;
+}
+
+.gc-card-pile__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(80px, 100%), 1fr));
+  justify-items: center;
+  gap: 8px;
+}
+.gc-card-pile__grid .gc-playing-card {
+  width: min(100%, 96px);
+  aspect-ratio: 1 / 1.48;
 }

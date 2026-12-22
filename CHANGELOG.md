@@ -1,3 +1,7 @@
+## 1.24.1
+
+- Opisy pod ⓘ rozwijają się po kliknięciu lub dotknięciu i zachowują wysokość okna.
+
 ## 1.23.0
 
 - Po zagraniu ostatniej karty widać do trzech ruchów komputerów, zanim dogrywka w tle pokaże wynik.
