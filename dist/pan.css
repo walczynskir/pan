@@ -91,16 +91,35 @@ dialog::backdrop { background: #101e1bb0; }
 :root[data-theme="contrast"] #match-result .pan-result:not([hidden]) { background: #111; }
 
 .deal-info { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: .9rem; }
-#actions > button, #move-choices button, .quartet-shortcut {
+.quartet-shortcut {
   flex: 1 1 0; min-inline-size: 0; padding: 2px 3px; font-size: .86rem;
   font-weight: 700; border-radius: var(--palette-control-radius); overflow-wrap: anywhere;
 }
-#move-choices:not([hidden]), #quartet-shortcuts:not([hidden]) {
+#quartet-shortcuts:not([hidden]) {
   display: flex; inline-size: 100%; gap: 4px;
 }
-#actions:has(#move-choices:not([hidden])) > button,
-#actions:has(#quartet-shortcuts > :nth-child(2)) > button,
-#actions:has(#move-choices:not([hidden])) > #quartet-shortcuts { display: none; }
+#draw-spread > .gc-playing-card { pointer-events: auto; cursor: default; }
+#draw-spread > button[data-draw] {
+  --draw-ink: var(--palette-primary-bg, var(--accent));
+  --draw-paper: var(--palette-primary-ink, white);
+  min-block-size: 0; padding: 0; border: 0; cursor: pointer;
+}
+#draw-spread > button[data-draw]::after {
+  content: ''; pointer-events: none; position: absolute;
+  inset: 0 auto 0 0; inline-size: var(--step);
+  border: 2px solid var(--draw-ink); border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--draw-paper);
+}
+#draw-spread > button[data-draw]:focus-visible { outline: none; }
+#draw-spread > button[data-draw]:focus-visible::after {
+  border-width: 3px;
+  box-shadow: inset 0 0 0 2px var(--draw-paper);
+}
+.draw-count {
+  position: absolute; left: 3px; bottom: 3px; inline-size: calc(var(--step) - 6px);
+  background: var(--draw-ink); color: var(--draw-paper); border-radius: 2px;
+  font: 700 clamp(8px, calc(var(--step) * .48), 16px)/1.2 system-ui, sans-serif;
+}
 #quartet-shortcuts { overflow-x: auto; }
 #quartet-shortcuts:has(> :only-child) { inline-size: 58px; }
 #quartet-shortcuts .quartet-shortcut { min-inline-size: 53px; }

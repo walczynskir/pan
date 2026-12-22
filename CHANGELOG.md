@@ -1,3 +1,7 @@
+## 1.20.0
+
+- Dobieranie odbywa się na stosie. Ramki wskazują karty, od których można dobrać do wierzchu, a liczby na kartach pokazują wielkość doboru.
+
 ## 1.19.3
 
 - Podgląd kart otwiera się przez przytrzymanie stosu. Usunięto przycisk „Rozłóż stos”.

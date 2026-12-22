@@ -133,9 +133,8 @@ try {
     const draw = fixture(hand,pile);
     await load(draw, language);
     for (const all of [false,true]) {
-      await page.tap(all ? '#pile' : '#draw');
-      await page.waitForSelector('#move-choices:visible');
-      await page.tap('#move-choices button:' + (all ? 'last' : 'first') + '-child');
+      await page.tap('#pile');
+      await page.locator('#draw-spread [data-draw="' + (all ? 'all' : 'three') + '"] .draw-count').tap();
       const count = all ? 6 : 3;
       assert.equal((await saved()).pile.length, pile.length-count, 'selected draw');
       await expectFlight('collect',count);

@@ -56,7 +56,7 @@ async function check(full) {
     if (document.documentElement.scrollWidth > innerWidth) problems.push('page overflow');
     const main = $('#game-area');
     if (full && (main.scrollHeight > innerHeight + 1 || main.scrollWidth > innerWidth + 1)) problems.push('scroll '+main.scrollWidth+'×'+main.scrollHeight);
-    for (const n of document.querySelectorAll('#pile-preview:not([hidden]) > *, #pile-cards:not([hidden]) > *')) {
+    for (const n of document.querySelectorAll('#pile:not([hidden]) > :not([hidden]) > *, #pile-choices:not([hidden]) .gc-playing-card')) {
       const r = rect(n);
       if (r.left < felt.left || r.right > felt.right || r.top < felt.top || r.bottom > felt.bottom) problems.push('outside pile');
     }
@@ -118,7 +118,7 @@ async function checkEmptyFelt() {
     await session.detach();
   }
   assert.equal(await page.evaluate(() => window.previewChanges),0);
-  assert.equal(await page.isVisible('#move-choices'),false);
+  assert.equal(await page.isVisible('#pile-choices'),false);
   assert.deepEqual(await saved(),before);
 }
 
@@ -165,10 +165,14 @@ try {
     await page.waitForSelector('#history-panel:visible');
     await page.tap('[data-gc-history-close]');
     if (lang === 'ar') await page.setViewportSize({width:640,height:320});
-    await page.tap(size === 8 ? '#draw' : '#pile');
+    await page.tap('#pile');
     if (size > 4) {
-      await page.waitForSelector('#move-choices:visible');
-      await page.tap(size === 8 ? '#move-choices button:first-child' : '#move-choices button:last-child');
+      await page.waitForSelector('#pile-choices:visible');
+      await check(true);
+      assert.deepEqual(await saved(),game);
+      const choice = size === 8 ? 'three' : 'all';
+      const target = page.locator('#draw-spread [data-draw="'+choice+'"]');
+      await target.locator('.draw-count').tap();
     }
     const after = await saved();
     const amount = size === 8 ? 3 : size-1;
@@ -217,12 +221,23 @@ try {
     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await page.waitForSelector('#pile-preview',{state:'hidden'});
     assert.equal((await saved()).pile.length,8);
-    assert.equal(await page.isVisible('#move-choices'),false);
+    assert.equal(await page.isVisible('#pile-choices'),false);
   }
-  await page.tap('#draw');
+  await page.locator('#pile').press('Enter');
+  await page.waitForSelector('#pile-choices:visible');
+  assert.equal(await page.locator(':focus').getAttribute('data-draw'),'all');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator(':focus').getAttribute('data-draw'),'three');
   await page.keyboard.press('Escape');
   assert.equal((await saved()).pile.length,8);
-  assert.equal(await page.isVisible('#move-choices'),false);
+  assert.equal(await page.isVisible('#pile-choices'),false);
+  assert.equal(await page.locator(':focus').getAttribute('id'),'pile');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#pile-choices:visible');
+  await page.keyboard.press('Enter');
+  assert.equal((await saved()).pile.length,1);
+  await page.tap('#undo');
+  assert.equal((await saved()).pile.length,8);
   await page.tap('#settings-button');
   await page.locator('#hand-layout input[value="rows"]').check();
   await page.keyboard.press('Escape');
