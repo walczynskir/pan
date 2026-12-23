@@ -1,3 +1,7 @@
+## 1.24.2
+
+- Po aktualizacji gra wczytuje style i skrypty interfejsu z adresów przypisanych do wydania biblioteki UI.
+
 ## 1.24.1
 
 - Opisy pod ⓘ rozwijają się po kliknięciu lub dotknięciu i zachowują wysokość okna.
