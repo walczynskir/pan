@@ -1,3 +1,7 @@
+## 1.25.4
+
+- Przypięta belka w pionowym pełnym ekranie pokazuje kolor każdego przycisku na tle motywu gry.
+
 ## 1.25.3
 
 - Zastosowano wspólne kolory wyboru motywu oraz kształt i tło przypiętej belki w pionowym pełnym ekranie.
