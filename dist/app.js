@@ -1,12 +1,12 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.15.0-85c30b876e3b';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.15.0-85c30b876e3b';
-import { renderCardPile } from './vendor/games-chest-ui/card-pile.js?v=1.15.0-85c30b876e3b';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.15.0-85c30b876e3b';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.15.0-85c30b876e3b';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.18.0-3e01e762e8a9';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.18.0-3e01e762e8a9';
+import { renderCardPile } from './vendor/games-chest-ui/card-pile.js?v=1.18.0-3e01e762e8a9';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.18.0-3e01e762e8a9';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.18.0-3e01e762e8a9';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.24.0';
-import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.15.0-85c30b876e3b';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.18.0-3e01e762e8a9';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
