@@ -1,6 +1,6 @@
 import { applyTheme, themes } from './themes.js?v=1.6.5';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.18.0-3e01e762e8a9';
-import { renderCardPile } from './vendor/games-chest-ui/card-pile.js?v=1.18.0-3e01e762e8a9';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.18.1-54d6ad2d7be5';
+import { renderCardPile } from './vendor/games-chest-ui/card-pile.js?v=1.18.1-54d6ad2d7be5';
 
 const theme = new URLSearchParams(location.search).get('theme');
 applyTheme(document.documentElement, Object.hasOwn(themes, theme) ? theme : 'sage');

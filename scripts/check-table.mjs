@@ -45,6 +45,11 @@ async function load(players, language, size, big, showMoveHistory = true) {
     [,,['south','north'],['south','west','east'],['south','west','north','east']][players]);
   return game;
 }
+async function undoMove() {
+  // Landscape fullscreen can hide the toolbar after rotating the table.
+  if (!await page.locator('#undo').isVisible()) await page.tap('.gc-toolbar-toggle');
+  await page.tap('#undo');
+}
 async function check(full) {
   await waitLayout();
   const issues = await page.evaluate(full => {
@@ -193,7 +198,7 @@ try {
     } else {
       assert.equal(await south.locator('button.gc-player-seat__status').count(),0);
     }
-    await page.tap('#undo');
+    await undoMove();
     assert.deepEqual((await saved()).pile,game.pile);
     console.log(engine,count,lang,size,'OK');
   }
@@ -268,7 +273,7 @@ try {
   await page.waitForSelector('#pile-choices:visible');
   await page.keyboard.press('Enter');
   assert.equal((await saved()).pile.length,1);
-  await page.tap('#undo');
+  await undoMove();
   assert.equal((await saved()).pile.length,8);
   await page.tap('#settings-button');
   await page.locator('#hand-layout input[value="rows"]').check();
@@ -334,7 +339,7 @@ try {
   assert.equal((await saved()).pile.length,4);
   assert.equal(await south.locator('.move-preview .gc-playing-card').count(),3);
   assert.equal(await south.locator('.move-count').count(),0);
-  await page.tap('#undo');
+  await undoMove();
   await jack.press('Enter');
   assert.deepEqual(await saved(), state);
   await page.keyboard.press('Escape');
@@ -343,7 +348,7 @@ try {
   await jack.press('Enter');
   await page.keyboard.press('Enter');
   assert.deepEqual((await saved()).pile, ['9♥','J♣']);
-  await page.tap('#undo');
+  await undoMove();
   await jack.press('Enter');
   await page.keyboard.press('ArrowRight');
   await page.waitForSelector('#hand [data-play-count="4"]:focus');
@@ -357,7 +362,7 @@ try {
   assert.equal(await page.locator('#move-cards-list li').count(),4);
   await page.keyboard.press('Escape');
   await page.waitForSelector('[data-gc-card-seat="south"] button.gc-player-seat__status:focus');
-  await page.tap('#undo');
+  await undoMove();
   await page.locator('#hand button:enabled').last().press('Enter');
   assert.equal((await saved()).pile.length,2);
   assert.equal(await south.locator('.move-preview .gc-playing-card').count(),1);

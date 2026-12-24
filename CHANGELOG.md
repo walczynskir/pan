@@ -1,3 +1,7 @@
+## 1.25.2
+
+- Ujednolicono nazwy gier w menu „Inne gry” także przy pierwszym otwarciu offline.
+
 ## 1.25.1
 
 - Czytnik ekranu odczytuje nazwę pola wyboru języka w wybranym języku.
