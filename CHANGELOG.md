@@ -1,3 +1,7 @@
+## 1.25.1
+
+- Czytnik ekranu odczytuje nazwę pola wyboru języka w wybranym języku.
+
 ## 1.25.0
 
 - Belka gry w pełnym ekranie domyślnie chowa się w poziomie. Przycisk ☰ udostępnia akcje gry. Widoczność belki można zmienić w Ustawieniach.
