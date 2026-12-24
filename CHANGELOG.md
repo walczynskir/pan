@@ -1,3 +1,7 @@
+## 1.25.3
+
+- Zastosowano wspólne kolory wyboru motywu oraz kształt i tło przypiętej belki w pionowym pełnym ekranie.
+
 ## 1.25.2
 
 - Ujednolicono nazwy gier w menu „Inne gry” także przy pierwszym otwarciu offline.
