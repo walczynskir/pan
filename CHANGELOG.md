@@ -1,3 +1,7 @@
+## 1.25.6
+
+- Dodano do `check:ui` test wolnej i przerwanej aktualizacji, ponowienia oraz odtworzenia zapisu offline.
+
 ## 1.25.5
 
 - Przycisk aktualizacji pokazuje postęp. Po wolnym pobieraniu gra sama otwiera nową wersję. W razie błędu możesz ponowić próbę.
