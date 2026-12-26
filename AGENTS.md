@@ -113,3 +113,5 @@ Od Games Chest UI 1.11.1 opisy pod ⓘ w Ustawieniach i Nowej grze otwierają si
 - Od Games Chest UI 1.22.0 zachowaj test aktualizacji PWA w `npm run check:ui`. W `gamesChestUI.pageLayout.pwaUpdate` lub w opcjach `verifyGamePage` podaj `saveKey` zapisu JSON, opcjonalne pole `field`, ruchy `moves` i czas na odpowiedź komputera `settleMs`. Sprawdź też aktualizację z prawdziwej poprzedniej wersji i starszą kopię.
 
 - W edytorze gracza zachowaj `defaultPortraits: true` z Games Chest UI 1.26.0, język gry i dotychczasowy klucz awatarów. Sprawdź obie kolekcje, wczytanie starszego zdjęcia, ilustracji i inicjału oraz dostęp do `avatars/portraits.jpg` offline.
+
+- Od Games Chest UI 1.27.1 filtry „Inne gry” dostarcza moduł `catalog`. Zachowaj `data-game`, pełny katalog z ikonami offline i stały rozmiar okna przy zmianie kategorii. Sprawdź A+, RTL i obrót także bez sieci.
