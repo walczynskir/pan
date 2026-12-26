@@ -1,12 +1,12 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.22.0-f903801fd7fa';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.22.0-f903801fd7fa';
-import { renderCardPile } from './vendor/games-chest-ui/card-pile.js?v=1.22.0-f903801fd7fa';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.22.0-f903801fd7fa';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.22.0-f903801fd7fa';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.26.0-174fc5413ca7';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.26.0-174fc5413ca7';
+import { renderCardPile } from './vendor/games-chest-ui/card-pile.js?v=1.26.0-174fc5413ca7';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.26.0-174fc5413ca7';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.26.0-174fc5413ca7';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.24.0';
-import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.22.0-f903801fd7fa';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.26.0-174fc5413ca7';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
@@ -50,6 +50,7 @@ const defaultName = index => t(({
 })[game.hands.length][index]);
 const playerName = index => prefs.names[index] || defaultName(index);
 const avatarEditor = createAvatarEditor({
+  defaultPortraits: true,
   storageKey: 'games-chest-pan.avatar.v1', buttonPrefix: 'edit-avatar-',
   playerName, defaultName, language: () => prefs.language, translate: key => t(key),
   getName: player => prefs.names[player] ?? '',
