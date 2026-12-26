@@ -1,3 +1,7 @@
+## 1.26.0
+
+- W edytorze gracza dostępne są portrety i ilustracje. Domyślny portret otrzymują miejsca bez zapisu. Dotychczasowe ilustracje, zdjęcia i inicjały pozostają bez zmian.
+
 ## 1.25.6
 
 - Dodano do `check:ui` test wolnej i przerwanej aktualizacji, ponowienia oraz odtworzenia zapisu offline.

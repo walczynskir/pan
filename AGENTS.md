@@ -111,3 +111,5 @@ Od Games Chest UI 1.11.1 opisy pod ⓘ w Ustawieniach i Nowej grze otwierają si
 - Od Games Chest UI 1.21.2 aktualizacje PWA prowadzi wspólny moduł `pwa`. Zachowaj `game-update-activate`, `game-update-version` oraz `clients.claim()`. Aktywuj oczekującą aktualizację na żądanie. Pozostaw wygląd, ponowienie i przeładowanie bibliotece. Sprawdź aktualizację z poprzedniego wydania, kolejną z wolnym pobieraniem, ponowienie po błędzie, zapis partii i start offline.
 
 - Od Games Chest UI 1.22.0 zachowaj test aktualizacji PWA w `npm run check:ui`. W `gamesChestUI.pageLayout.pwaUpdate` lub w opcjach `verifyGamePage` podaj `saveKey` zapisu JSON, opcjonalne pole `field`, ruchy `moves` i czas na odpowiedź komputera `settleMs`. Sprawdź też aktualizację z prawdziwej poprzedniej wersji i starszą kopię.
+
+- W edytorze gracza zachowaj `defaultPortraits: true` z Games Chest UI 1.26.0, język gry i dotychczasowy klucz awatarów. Sprawdź obie kolekcje, wczytanie starszego zdjęcia, ilustracji i inicjału oraz dostęp do `avatars/portraits.jpg` offline.
