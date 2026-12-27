@@ -6,7 +6,7 @@ import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/s
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.24.0';
-import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.0-b7191fcdcd10';
+import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.0-b7191fcdcd10';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
@@ -41,6 +41,9 @@ let { game = deal(prefs), id = newId(), past = [], future = [] } = saved;
 // Older boards used the profile level until the first save with this version.
 if (!difficulties.includes(prefs.difficulty)) prefs.difficulty = defaults.difficulty;
 let activeDifficulty = difficulties.includes(saved.activeDifficulty) ? saved.activeDifficulty : prefs.difficulty;
+if (!moveLimits.includes(prefs.moveLimit)) prefs.moveLimit = defaults.moveLimit;
+// Legacy boards inherited the profile limit. Freeze it before any later import.
+let activeMoveLimit = moveLimits.includes(saved.activeMoveLimit) ? saved.activeMoveLimit : prefs.moveLimit;
 let timer;
 let saveFailed = false;
 let moveChoice;
@@ -76,7 +79,7 @@ const copy = () => progressTransferStrings[prefs.language] ?? progressTransferSt
 function save() {
   try {
     localStorage.setItem(profileKey, JSON.stringify({ prefs, results }));
-    localStorage.setItem(boardKey, JSON.stringify({ game, id, past, future, activeDifficulty }));
+    localStorage.setItem(boardKey, JSON.stringify({ game, id, past, future, activeDifficulty, activeMoveLimit }));
     saveFailed = false;
   } catch { saveFailed = true; }
   $('save-note').textContent = saveFailed ? t('Nie udało się zapisać partii.') : '';
@@ -264,7 +267,7 @@ function transact(move, human, paint = true) {
   game.lastMoves[player] = game.lastMove;
   game.moves.push(game.lastMove);
   if (human) { past.push(before); future = []; }
-  finishAtMoveLimit(game, prefs.moveLimit);
+  finishAtMoveLimit(game, activeMoveLimit);
   recordResult();
   if (!paint) return true;
   save();
@@ -432,7 +435,7 @@ function render() {
   });
   closeMoveChoice();
   clearTimeout(timer);
-  if (finishAtMoveLimit(game, prefs.moveLimit)) { recordResult(); save(); }
+  if (finishAtMoveLimit(game, activeMoveLimit)) { recordResult(); save(); }
   const root = document.documentElement;
   root.lang = prefs.language;
   root.dir = direction(prefs.language);
@@ -453,7 +456,6 @@ function render() {
   $('show-move-history').checked = prefs.showMoveHistory;
   seatSettings.render(prefs, game.hands.map((_, player) => player));
   $('finish-mode').value = prefs.finishInBackground ? 'background' : 'watch';
-  $('move-limit').value = String(prefs.moveLimit);
   $('language').value = prefs.language;
   updateThemeTrigger(themeName(prefs.theme), t('Motyw'));
   const full = $('game-area').classList.contains('expanded');
@@ -603,7 +605,6 @@ $('large').onchange = event => updatePrefs({ large: event.target.checked });
 $('show-history').onchange = event => updatePrefs({ undo: event.target.checked });
 $('show-move-history').onchange = event => updatePrefs({ showMoveHistory: event.target.checked });
 $('finish-mode').onchange = event => updatePrefs({ finishInBackground: event.target.value === 'background' });
-$('move-limit').onchange = event => updatePrefs({ moveLimit: Number(event.target.value) });
 const seatSettings = mountSeatSettings($('settings'), {
   table: document.querySelector('.gc-card-panel > .gc-card-table'), editor: avatarEditor, avatarEditingText,
   onVisible: value => updatePrefs({ showAvatars: value })
@@ -841,23 +842,51 @@ const renderHelp = GamesChestHelpDialog.mount($('help'), {
   },
   restoreFocus: () => GamesChestToolbar.focus($('help-button')),
 });
-function start() {
-  game = deal(prefs);
+function start(next = prefs) {
+  const nextGame = deal(next);
+  const nextId = newId();
+  // Commit the board first. If the profile write fails, keep the old deal.
+  try {
+    const previous = localStorage.getItem(boardKey);
+    localStorage.setItem(boardKey, JSON.stringify({
+      game: nextGame, id: nextId, past: [], future: [],
+      activeDifficulty: next.difficulty, activeMoveLimit: next.moveLimit
+    }));
+    try {
+      localStorage.setItem(profileKey, JSON.stringify({ prefs: next, results }));
+    } catch (error) {
+      if (previous === null) localStorage.removeItem(boardKey);
+      else localStorage.setItem(boardKey, previous);
+      throw error;
+    }
+  } catch {
+    saveFailed = true;
+    $('save-note').textContent = t('Nie udało się zapisać partii.');
+    scheduleComputer();
+    return;
+  }
+  saveFailed = false;
+  $('save-note').textContent = '';
+  prefs = next;
+  game = nextGame;
   activeDifficulty = prefs.difficulty;
-  id = newId();
+  activeMoveLimit = prefs.moveLimit;
+  id = nextId;
   past = [];
   future = [];
   historyPanel.reset();
-  save();
   dealCards();
 }
 const playerSetup = GamesChestPlayerSetup.mount($('player-setup'), { minPlayers: playerCounts[0], maxPlayers: playerCounts.at(-1) });
 const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { sharedWindow: true });
 const newGameForm = $('new-form');
 const deck = newGameForm.elements.deck;
+const moveLimit = newGameForm.elements.namedItem('move-limit');
+bindSettingsInfo($('new-dialog'));
 function setup(showVariants, opener) {
   $('variant-fields').hidden = !showVariants;
   if (showVariants) {
+    moveLimit.value = String(prefs.moveLimit);
     deck.value = lowestRanks.includes(Number(prefs.lowestRank)) ? prefs.lowestRank : defaults.lowestRank;
     playerSetup.set({
       players: prefs.players, difficulty: prefs.difficulty,
@@ -884,12 +913,12 @@ $('new').onclick = () => !isFinished(game) && game.pile.length ? setup(false, $(
 $('variants').onclick = () => setup(true, $('variants'));
 newGameForm.onsubmit = event => {
   event.preventDefault();
-  if (!$('variant-fields').hidden) {
-    prefs = { ...prefs, players: playerSetup.players, lowestRank: Number(deck.value),
-      difficulty: playerSetup.difficulty };
-  }
+  const next = $('variant-fields').hidden ? prefs : {
+    ...prefs, players: playerSetup.players, lowestRank: Number(deck.value),
+    difficulty: playerSetup.difficulty, moveLimit: Number(moveLimit.value)
+  };
   $('new-dialog').close();
-  start();
+  start(next);
 };
 
 const legacySchema = {

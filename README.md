@@ -2,7 +2,7 @@
 
 Pan dla 2–4 graczy. W podglądzie jedna osoba gra z komputerami. Uruchom `python3 -m http.server 8877 --directory dist`, a testy silnika przez `node --test`.
 
-W „Nowej grze” suwaki określają liczbę graczy (2–4 razem z Tobą) i poziom przeciwników. Talię wybierasz przyciskami radiowymi. Strzałka otwiera wybór, a główny przycisk powtarza zapisaną konfigurację. Poziom zmienia się dopiero po rozpoczęciu nowej gry. Anulowanie i import kopii zachowują poziom bieżącej rozgrywki.
+W „Nowej grze” suwaki określają liczbę graczy (2–4 razem z Tobą) i poziom przeciwników. Talię i limit ruchów wybierasz przyciskami radiowymi. Strzałka otwiera wybór, a główny przycisk powtarza zapisaną konfigurację. Poziom i limit ruchów obowiązują przez całą partię, także po imporcie kopii.
 
 - Domyślnie 24 karty od dziewiątki do asa. Opcjonalnie 32 karty od siódemki do asa. Przy trzech graczach w dłuższym wariancie odkładamy 7♣ i 7♦, aby rozdać po 10 kart.
 - Rozpoczyna posiadacz najniższego kiera z używanej talii, czyli 9♥ lub 7♥. Wykłada tę kartę na spód stosu.
@@ -28,7 +28,7 @@ Katalog motywów i ilustracje zaczerpnięto z Ośmiu Asów. Motywy z ilustracjam
 
 Pierwsze miejsce daje wygraną i puchar. Miejsca pomiędzy pierwszym a ostatnim liczą się jako „Pozostałe miejsca”. Ostatnie miejsce oznacza przegraną.
 
-Po pozbyciu się kart komputery domyślnie dogrywają w tle. Gra animuje do trzech pierwszych ruchów dogrywki przed pokazaniem wyniku. W Ustawieniach można włączyć oglądanie wszystkich dalszych ruchów i wybrać limit 300, 600 lub brak limitu. Po osiągnięciu limitu przyznane miejsca zostają. Gdy karty mają już tylko komputery, jest 20% szans na remis między nimi. W pozostałych przypadkach losowanie wskazuje Pana z równą szansą dla każdego bota z kartami. Jeśli człowiek nadal ma karty, pozostali gracze kończą bez rozstrzygnięcia.
+Po pozbyciu się kart komputery domyślnie dogrywają w tle. Gra animuje do trzech pierwszych ruchów dogrywki przed pokazaniem wyniku. Limit ruchów (300, 600 lub bez limitu) wybierasz w „Nowej grze”. W Ustawieniach nadal możesz wybrać, czy oglądać dogrywkę. Po osiągnięciu limitu przyznane miejsca zostają. Gdy karty mają już tylko komputery, jest 20% szans na remis między nimi. W pozostałych przypadkach losowanie wskazuje Pana z równą szansą dla każdego bota z kartami. Jeśli człowiek nadal ma karty, pozostali gracze kończą bez rozstrzygnięcia.
 
 Stuknięcie karty z grywalnego kompletu oznacza dwie karty w ręce. Wybierz „1”, aby zagrać wskazaną kartę, lub „4”, aby zagrać cały komplet. Przy komplecie otwarcia pojawia się „3”. Pozostałe grywalne karty zagrywasz jednym stuknięciem. Stuknięcie stosu odsłania wybór dobierania. Wybierz kartę z ramką, aby wziąć ją i wszystkie karty nad nią. Gdy do wzięcia są najwyżej trzy karty, stuknięcie od razu je dobiera. Klawiaturą przechodzisz między kartami strzałkami, zatwierdzasz klawiszem Enter i anulujesz klawiszem Escape. Puste sukno nie reaguje na dotknięcie ani przytrzymanie. W ocenie końcówki poziom Trudny uwzględnia dostępne czwórki po obu stronach.
 

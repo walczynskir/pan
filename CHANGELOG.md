@@ -1,3 +1,8 @@
+## 1.30.0
+
+- Limit ruchów (300, 600 lub bez limitu) wybierasz w „Nowej grze”. W Ustawieniach nadal możesz wybrać, czy oglądać dogrywkę.
+- Wznowienie i import kopii zachowują zasady trwającej partii.
+
 ## 1.29.0
 
 - Pięć szybkich dotknięć numeru wersji w stopce pozwala sprawdzić aktualizację i uruchomić grę ponownie z gotowym wydaniem. Automatyczne aktualizacje nadal działają w tle.

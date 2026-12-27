@@ -36,6 +36,12 @@ function fixture(hand, pile = ['9♥'], players = 2) {
   return game;
 }
 
+async function toolbarAction(selector) {
+  const menu = page.locator('.gc-toolbar-toggle[aria-expanded="false"]');
+  if (await menu.isVisible()) await menu.tap();
+  await page.tap(selector);
+}
+
 async function settle() {
   await page.waitForSelector('.gc-card-motion, [data-gc-motion-pending]', { state: 'detached' });
   assert.deepEqual(errors, []);
@@ -106,7 +112,7 @@ try {
     const game = deal({players, lowestRank:7});
     game.turn = 0;
     await load(game, language);
-    await page.tap('#new');
+    await toolbarAction('#new');
     const pack = players === 3 ? 30 : 32;
     const dealt = await expectFlight('deal', pack);
     assert.equal(dealt.hands, pack / players);
@@ -122,11 +128,11 @@ try {
     const group = await expectFlight('move', 4);
     assert.equal(group.starts, 4);
     assert.equal(group.pile.length, 5);
-    await page.tap('#undo');
+    await toolbarAction('#undo');
     await expectFlight('undo', 4);
     assert.deepEqual(await saved(), set);
     await settle();
-    await page.tap('#redo');
+    await toolbarAction('#redo');
     await expectFlight('redo', 4);
     await settle();
 
@@ -143,7 +149,7 @@ try {
       await settle();
       assert.equal(await page.locator('#hand .gc-hand-row').count(),all ? 2 : 1);
       assert.deepEqual((await saved()).hands[0],hand.concat(pile.slice(-count)));
-      await page.tap('#undo');
+      await toolbarAction('#undo');
       await expectFlight('undo',count);
       await settle();
       assert.deepEqual(await saved(),draw);
@@ -158,11 +164,11 @@ try {
     await page.waitForFunction(() => window.flights.length === 2);
     assert.equal((await expectFlight('collect',1)).backs,1);
     await settle();
-    await page.tap('#undo');
+    await toolbarAction('#undo');
     assert.equal((await expectFlight('undo',1)).backs,1);
     assert.deepEqual(await saved(),ace);
     await settle();
-    await page.tap('#new');
+    await toolbarAction('#new');
     await page.tap('#new-form button[type=submit]');
     await expectFlight('deal',24);
     const snapshot = await saved();
@@ -179,7 +185,7 @@ try {
   await page.waitForFunction(() => window.flights.length === 2);
   assert.equal((await expectFlight('move',1)).backs,1);
   await settle();
-  await page.tap('#undo');
+  await toolbarAction('#undo');
   await expectFlight('undo',2);
   assert.deepEqual(await saved(),reply);
   await settle();
@@ -216,7 +222,7 @@ try {
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
   assert.equal((await saved()).pile.length,4);
-  await page.tap('#undo');
+  await toolbarAction('#undo');
   assert.deepEqual(await events(),[]);
   await settle();
   console.log(engine, 'reduced motion OK');
