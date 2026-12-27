@@ -1,3 +1,7 @@
+## 1.31.0
+
+- W pełnym ekranie gra domyślnie utrzymuje włączony ekran na obsługiwanych urządzeniach. Możesz to wyłączyć w Ustawieniach.
+
 ## 1.30.0
 
 - Limit ruchów (300, 600 lub bez limitu) wybierasz w „Nowej grze”. W Ustawieniach nadal możesz wybrać, czy oglądać dogrywkę.
