@@ -1,12 +1,12 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.38.0-8b713c00dcc4';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.38.0-8b713c00dcc4';
-import { renderCardPile } from './vendor/games-chest-ui/card-pile.js?v=1.38.0-8b713c00dcc4';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.38.0-8b713c00dcc4';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.38.0-8b713c00dcc4';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.47.0-f63d7ffc3d5a';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.47.0-f63d7ffc3d5a';
+import { renderCardPile } from './vendor/games-chest-ui/card-pile.js?v=1.47.0-f63d7ffc3d5a';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.47.0-f63d7ffc3d5a';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.47.0-f63d7ffc3d5a';
 import { chooseComputerMove, completionOrder, deal, difficulties, finishAtMoveLimit, isFinished, legalMoves, play, recordComputerChoice, showLastPlay, takeCards } from './engine.js?v=0.9.0';
 import { direction, languages, rankLabel } from './locale.js';
 import { text } from './pan-copy.js?v=1.24.0';
-import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.38.0-8b713c00dcc4';
+import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.47.0-f63d7ffc3d5a';
 import { applyTheme, featuredThemes, rewards, themes } from './themes.js?v=1.6.5';
 
 const $ = id => document.getElementById(id);
@@ -97,7 +97,11 @@ function rewardProgress(theme) {
   return { goal, wins, count: wins ? outcomes.filter(outcome => outcome === 'win').length : outcomes.length };
 }
 
+// Resolve an already selected paid theme before the first paint.
+const coinSkyKey = profileKey + '.coin-sky';
+let coinSky = read(coinSkyKey,false) === true;
 function themeAvailable(theme) {
+  if (theme === 'starry-sky' && coinSky) return true;
   if (!Object.hasOwn(themes, theme)) return false;
   if (!Object.hasOwn(rewards, theme)) return true;
   const { count, goal } = rewardProgress(theme);
@@ -268,6 +272,7 @@ function transact(move, human, paint = true) {
   game.moves.push(game.lastMove);
   if (human) { past.push(before); future = []; }
   finishAtMoveLimit(game, activeMoveLimit);
+  if (isFinished(game) && !Object.hasOwn(results,id)) window.GamesChestCoins?.submit(id,{result:'natural',won:humanWon()});
   recordResult();
   if (!paint) return true;
   save();
@@ -1018,3 +1023,15 @@ else {
     } else dealCards();
   }, { once: true });
 }
+
+window.GamesChestCoins?.configure({
+  sky:()=>({available:themeAvailable('starry-sky'),reward:{...rewardProgress('starry-sky'),description:copy()[9]}}),
+  saved:()=>Object.values(read(profileKey,{}).results??{}).filter(x=>x==='win').length>=rewards['starry-sky'].goal,
+  grant() {
+    if (coinSky) return;
+    coinSky=true;
+    try { localStorage.setItem(coinSkyKey,'true'); } catch {}
+    renderProgress();
+  },
+  use:()=>updatePrefs({theme:'starry-sky',contrast:false})
+});
