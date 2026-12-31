@@ -47,3 +47,9 @@ W niskim poziomym pełnym ekranie opcja „Sterowanie w poziomie” przenosi rę
 ## Gracze przy stole
 
 W Ustawieniach opcja „Pokazuj awatary przy stole” przełącza między portretami 24 px i samymi podpisami. Aby zmienić imię lub awatar, wybierz gracza w Ustawieniach. Domyślnie widzisz portrety. Możesz wybrać jeden z dziewięciu portretów lub sześciu rysunków, wczytać zdjęcie albo przywrócić inicjał. Ukrycie portretów zachowuje zdjęcia i dostęp do edycji.
+
+## Chest Coins
+
+W oknie „Moje postępy” znajdziesz saldo Chest Coins (GC), zasady i pięć ostatnich operacji. Za ukończenie partii otrzymasz 75 GC, a za wygraną dodatkowe 75 GC.
+
+Ramka „Szmaragd” kosztuje 500 GC, a „Północ” 1500 GC. Nocne niebo można odblokować za 1000 GC lub zdobyć za osiągnięcie w grze. Saldo jest lokalne i oddzielne dla każdej gry. Monety działają offline. Odtworzenie kopii postępów nie przyznaje monet. Wyczyszczenie danych witryny może usunąć saldo.
